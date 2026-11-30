@@ -12,6 +12,8 @@ OUT="${1:-build/legacy-bukkit/bukkit-1.7.10.jar}"
 CRUCIBLE_REPO="https://github.com/CrucibleMC/Crucible"
 CRUCIBLE_COMMIT="667a28e2b5c57f6f1fa21d8fdfd1722e174581ac"
 MAVEN="https://repo.maven.apache.org/maven2"
+# Google's mirror of Maven Central, tried in turn when Central rate-limits CI (HTTP 429).
+MAVEN_MIRROR="https://maven-central.storage-download.googleapis.com/maven2"
 # Dependencies of Crucible's bukkit/ module (versions as close to its pom.xml as Maven Central still serves).
 DEPS=(
   "org/yaml/snakeyaml/1.9/snakeyaml-1.9.jar"
@@ -35,10 +37,11 @@ git -C "$WORK/crucible" checkout -q FETCH_HEAD -- bukkit/src/main/java
 
 mkdir -p "$WORK/lib" "$WORK/classes"
 for dep in "${DEPS[@]}"; do
-  # Maven Central rate-limits bursts (HTTP 429); retry with backoff.
-  for attempt in 1 2 3 4 5; do
-    if curl -sSf -o "$WORK/lib/$(basename "$dep")" "$MAVEN/$dep"; then break; fi
-    [ "$attempt" = 5 ] && { echo "Could not download $dep" >&2; exit 1; }
+  # Maven Central rate-limits bursts (HTTP 429): alternate with its mirror and back off.
+  for attempt in 1 2 3 4 5 6; do
+    if [ $((attempt % 2)) = 1 ]; then repo="$MAVEN"; else repo="$MAVEN_MIRROR"; fi
+    if curl -sSf -o "$WORK/lib/$(basename "$dep")" "$repo/$dep"; then break; fi
+    [ "$attempt" = 6 ] && { echo "Could not download $dep" >&2; exit 1; }
     sleep $((attempt * 2))
   done
 done
