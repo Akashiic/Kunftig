@@ -22,6 +22,11 @@ public final class KunftigConfig {
 
     public static boolean nametagEnabled = true;
     public static boolean nametagVisibility = true;
+    public static boolean modernTabList = true;
+    public static boolean hexText = true;
+    public static boolean longNames = true;
+    public static boolean tabPluginNames = true;
+    public static boolean essentialsNicks = true;
     public static ColorModeSetting nametagColorMode = ColorModeSetting.AUTO;
 
     public static IndicatorPosition attackIndicator = IndicatorPosition.CROSSHAIR;
@@ -76,7 +81,7 @@ public final class KunftigConfig {
         String category = "nametag";
         config.setCategoryComment(
             category,
-            "Long and RGB team prefixes/suffixes and name styles, sent by a server running the Kunftig plugin.");
+            "Names of any length and 24-bit colors in the tab list and over the head, as in recent Minecraft.");
         nametagEnabled = config.getBoolean(
             "enabled",
             category,
@@ -91,11 +96,42 @@ public final class KunftigConfig {
             "colorMode",
             category,
             ColorModeSetting.AUTO.name(),
-            "AUTO: 24-bit colors when Angelica's font renderer has RGB enabled, else the nearest of the 16 colors. "
+            "AUTO: 24-bit colors when Angelica's font renderer has RGB enabled, or when hexText below works, else the "
+                + "nearest of the 16 colors. "
                 + "RGB: always 24-bit (only if your font renderer understands the Spigot \u00a7x format). "
                 + "LEGACY: always 16 colors.",
             new String[] { "AUTO", "RGB", "LEGACY" });
         nametagColorMode = ColorModeSetting.valueOf(mode);
+        hexText = config.getBoolean(
+            "hexText",
+            category,
+            true,
+            "Client side. The game's own font renderer draws Spigot's \u00a7x 24-bit colors, everywhere there is text. "
+                + "Angelica's font renderer replaces it and has its own option.");
+        modernTabList = config.getBoolean(
+            "modernTabList",
+            category,
+            true,
+            "Client side. The tab list of recent Minecraft: columns as wide as the longest name, and the players' "
+                + "heads. NecroTempus' tab list, when it is on, is drawn instead.");
+        longNames = config.getBoolean(
+            "longNames",
+            category,
+            true,
+            "Server side. Tell the clients with Kunftig the whole prefixes, suffixes, nicks and tab list names. The "
+                + "others always get what vanilla can read.");
+        tabPluginNames = config.getBoolean(
+            "tabPlugin",
+            category,
+            true,
+            "Server side. Read the whole prefixes, suffixes and tab list names from the plugin TAB, which cuts them to "
+                + "16 characters and 16 colors for 1.7.10.");
+        essentialsNicks = config.getBoolean(
+            "essentialsNicks",
+            category,
+            true,
+            "Server side. Show the nick of Essentials' /nick in place of the name over the head and in the tab list "
+                + "(on its own, Essentials only shows it in the chat).");
 
         category = "combat";
         config.setCategoryComment(category, "The attack charge of 1.9+ and its indicator.");

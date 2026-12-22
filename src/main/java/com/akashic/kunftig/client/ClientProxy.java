@@ -38,6 +38,9 @@ public final class ClientProxy extends CommonProxy {
             .register(this);
         ClientCommandHandler.instance.registerCommand(new KunftigClientCommand());
         com.akashic.kunftig.client.compat.NecroTempusTitleFallback.install();
+        if (!Boolean.getBoolean("kunftig.nametag.disable")) {
+            MinecraftForge.EVENT_BUS.register(com.akashic.kunftig.client.nametag.ModernTabList.INSTANCE);
+        }
         if (!Boolean.getBoolean("kunftig.holograms.disable")) {
             MinecraftForge.EVENT_BUS.register(com.akashic.kunftig.client.hologram.HologramClient.INSTANCE);
         }

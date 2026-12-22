@@ -61,6 +61,12 @@ public final class Kunftig {
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(com.akashic.kunftig.suggest.SuggestServer.INSTANCE);
+        if (!com.akashic.kunftig.names.NameServer.disabled()) {
+            // The long names (API 17): who is called what, told to the clients every few ticks.
+            cpw.mods.fml.common.FMLCommonHandler.instance()
+                .bus()
+                .register(com.akashic.kunftig.names.NameServer.INSTANCE);
+        }
         if (Boolean.getBoolean("kunftig.devHarness")) {
             install("com.akashic.kunftig.dev.FishingHarness"); // development only, absent from release jars
         }
@@ -105,6 +111,7 @@ public final class Kunftig {
             install("com.akashic.kunftig.bukkit.screen.BukkitScreenBridge");
             install("com.akashic.kunftig.bukkit.blade.BukkitBladeBridge");
             install("com.akashic.kunftig.bukkit.suggest.BukkitSuggestBridge");
+            install("com.akashic.kunftig.bukkit.names.BukkitNameBridge");
         }
     }
 

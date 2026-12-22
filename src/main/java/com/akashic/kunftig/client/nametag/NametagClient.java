@@ -45,6 +45,11 @@ public final class NametagClient {
 
     private static final Map<String, TeamStyleState> STYLES = new HashMap<String, TeamStyleState>();
 
+    /** By account name; a server needs one per player with a nick or a tab list name. */
+    private static final Map<String, ShownName> NAMES = new HashMap<String, ShownName>();
+    /** Account names by the name of the tab list entry, where a server gave the entry another. */
+    private static final Map<String, String> ENTRIES = new HashMap<String, String>();
+
     /** Scoreboard of the current client world; teams of any other scoreboard are never styled. */
     private static volatile Scoreboard boundScoreboard;
     /** Negotiated protocol version, 0 while no server accepted the session. */
@@ -59,7 +64,7 @@ public final class NametagClient {
 
     /** Called at the end of {@code handleJoinGame}: a new world and scoreboard, possibly a new server. */
     public static void onJoinGame(NetHandlerPlayClient handler) {
-        STYLES.clear();
+        forget();
         version = 0;
         serverVersion = "";
         Minecraft minecraft = Minecraft.getMinecraft();
@@ -71,6 +76,12 @@ public final class NametagClient {
         handler.addToSendQueue(
             new C17PacketCustomPayload("REGISTER", KnpProtocol.CHANNEL.getBytes(StandardCharsets.UTF_8)));
         sendHello(handler, true);
+    }
+
+    private static void forget() {
+        STYLES.clear();
+        NAMES.clear();
+        ENTRIES.clear();
     }
 
     private static void sendHello(NetHandlerPlayClient handler, boolean force) {
@@ -144,7 +155,7 @@ public final class NametagClient {
             }
             version = ack.version;
             serverVersion = ack.serverVersion;
-            STYLES.clear();
+            forget();
             Kunftig.LOG.info("Kunftig nametags active (protocol {}, server {})", version, serverVersion);
             return;
         }
@@ -153,11 +164,34 @@ public final class NametagClient {
             return;
         }
         if (message instanceof KnpMessage.Reset) {
-            STYLES.clear();
+            forget();
         } else if (message instanceof KnpMessage.TeamStyleRemove) {
             STYLES.remove(((KnpMessage.TeamStyleRemove) message).team);
         } else if (message instanceof KnpMessage.TeamStyle) {
             putStyle((KnpMessage.TeamStyle) message);
+        } else if (message instanceof KnpMessage.PlayerName) {
+            putName((KnpMessage.PlayerName) message);
+        }
+    }
+
+    private static void putName(KnpMessage.PlayerName message) {
+        ENTRIES.values()
+            .remove(message.player);
+        if (message.isEmpty()) {
+            NAMES.remove(message.player);
+            return;
+        }
+        if (!NAMES.containsKey(message.player) && NAMES.size() >= MAX_STYLES) {
+            error("More than {} player names; ignoring the one of '{}'", MAX_STYLES, message.player);
+            return;
+        }
+        NAMES.put(
+            message.player,
+            new ShownName(
+                parseComponent(message.player, "nick", message.nickJson),
+                parseComponent(message.player, "tab name", message.tabJson)));
+        if (message.entry != null) {
+            ENTRIES.put(message.entry, message.player);
         }
     }
 
@@ -171,7 +205,7 @@ public final class NametagClient {
         STYLES.put(message.team, new TeamStyleState(prefix, suffix, message.nameStyle, message.visibility));
     }
 
-    private static Component parseComponent(String team, String field, String json) {
+    private static Component parseComponent(String owner, String field, String json) {
         if (json == null) {
             return null;
         }
@@ -179,7 +213,7 @@ public final class NametagClient {
             return ComponentJson.parse(json);
         } catch (Json.JsonException e) {
             // Fall back to the vanilla value for this field only.
-            error("Invalid {} component for team '{}': {}", field, team, e.getMessage());
+            error("Invalid {} component for '{}': {}", field, owner, e.getMessage());
             return null;
         }
     }
@@ -192,6 +226,39 @@ public final class NametagClient {
             return null;
         }
         return STYLES.get(teamName);
+    }
+
+    // ------------------------------------------------------------------ names (client thread)
+
+    /** The player's nick between his team's prefix and suffix, or null when the server gave none. */
+    public static String nickLine(String player, Team team) {
+        ShownName name = NAMES.get(player);
+        if (name == null || !name.hasNick()) {
+            return null;
+        }
+        ScorePlayerTeam t = team instanceof ScorePlayerTeam ? (ScorePlayerTeam) team : null;
+        return name
+            .nick(t == null ? "" : t.getColorPrefix(), t == null ? "" : t.getColorSuffix(), RgbSupport.current());
+    }
+
+    /** The account name of a tab list entry. */
+    public static String accountOf(String entry) {
+        String player = ENTRIES.get(entry);
+        return player == null ? entry : player;
+    }
+
+    /** The text of a tab list entry: the server's own line, else the nick or the name within the team's. */
+    public static String tabLine(String entry) {
+        String player = accountOf(entry);
+        ShownName name = NAMES.get(player);
+        String line = name == null ? null : name.tab(RgbSupport.current());
+        if (line != null) {
+            return line;
+        }
+        Scoreboard scoreboard = Minecraft.getMinecraft().theWorld.getScoreboard();
+        ScorePlayerTeam team = scoreboard.getPlayersTeam(entry);
+        line = nickLine(player, team);
+        return line != null ? line : ScorePlayerTeam.formatPlayerName(team, entry);
     }
 
     /** Whether the nametag of {@code player} should be drawn for the local player, per its team's visibility. */
@@ -221,6 +288,10 @@ public final class NametagClient {
 
     public static String serverVersion() {
         return serverVersion;
+    }
+
+    public static int nameCount() {
+        return NAMES.size();
     }
 
     public static int styleCount() {

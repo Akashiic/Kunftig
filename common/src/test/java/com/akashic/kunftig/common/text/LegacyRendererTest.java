@@ -41,9 +41,16 @@ class LegacyRendererTest {
 
     @Test
     void removingADecorationWithALegacyColorReusesTheColorCode() {
-        Component c = runs(Component.text("a", Style.of(TextColor.legacy('c'), TextDecoration.BOLD)),
+        Component c = runs(Component.text("a", Style.of(TextColor.legacy('c'), TextDecoration.ITALIC)),
             Component.text("b", Style.of(TextColor.legacy('c'))));
-        assertEquals(S + "c" + S + "la" + S + "cb", LegacyRenderer.render(c, ColorMode.RGB));
+        assertEquals(S + "c" + S + "oa" + S + "cb", LegacyRenderer.render(c, ColorMode.RGB));
+    }
+
+    @Test
+    void removingBoldGoesThroughResetSoThatTheWidthIsRight() {
+        Component c = runs(Component.text("a", Style.of(TextColor.legacy('c'), TextDecoration.BOLD)),
+            Component.text("b", Style.of(TextColor.legacy('9'))));
+        assertEquals(S + "c" + S + "la" + S + "r" + S + "9b", LegacyRenderer.render(c, ColorMode.RGB));
     }
 
     @Test
@@ -77,7 +84,7 @@ class LegacyRendererTest {
     void inheritanceIsResolved() {
         Component c = Component.of("[", Style.of(TextColor.legacy('7')),
             Arrays.asList(Component.text("VIP", Style.of(TextColor.legacy('6'), TextDecoration.BOLD)), Component.text("]")));
-        assertEquals(S + "7[" + S + "6" + S + "lVIP" + S + "7]", LegacyRenderer.render(c, ColorMode.RGB));
+        assertEquals(S + "7[" + S + "6" + S + "lVIP" + S + "r" + S + "7]", LegacyRenderer.render(c, ColorMode.RGB));
     }
 
     @Test

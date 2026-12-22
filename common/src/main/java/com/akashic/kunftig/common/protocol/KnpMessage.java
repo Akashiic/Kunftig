@@ -181,4 +181,51 @@ public final class KnpMessage {
             return "TeamStyleRemove{" + team + '}';
         }
     }
+
+    /**
+     * What is shown in place of a player's name; replaces everything said before about that player, so a message with
+     * neither a nick nor a tab name clears it.
+     */
+    public static final class PlayerName implements Clientbound {
+
+        /** The account name. */
+        public final String player;
+        /** JSON text component shown in place of the name, between the team's prefix and suffix, or {@code null}. */
+        public final String nickJson;
+        /** JSON text component that is the player's whole line of the tab list (modern's list name), or {@code null}. */
+        public final String tabJson;
+        /** The name his tab list entry was sent with, or {@code null} when it is the account name. */
+        public final String entry;
+
+        public PlayerName(String player, String nickJson, String tabJson, String entry) {
+            this.player = Objects.requireNonNull(player);
+            this.nickJson = nickJson;
+            this.tabJson = tabJson;
+            this.entry = entry;
+        }
+
+        /** Whether this message only clears what was said before. */
+        public boolean isEmpty() {
+            return nickJson == null && tabJson == null;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (!(o instanceof PlayerName)) return false;
+            PlayerName p = (PlayerName) o;
+            return player.equals(p.player) && Objects.equals(nickJson, p.nickJson)
+                && Objects.equals(tabJson, p.tabJson)
+                && Objects.equals(entry, p.entry);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(player, nickJson, tabJson, entry);
+        }
+
+        @Override
+        public String toString() {
+            return "PlayerName{" + player + ", nick=" + nickJson + ", tab=" + tabJson + ", entry=" + entry + '}';
+        }
+    }
 }

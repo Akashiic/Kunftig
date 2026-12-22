@@ -9,7 +9,8 @@ import com.akashic.kunftig.common.text.ColorMode;
 /**
  * Decides whether 24-bit colors can be drawn. Angelica's batching font renderer draws Spigot's {@code §x} format
  * when {@code enableFontRenderer} and {@code enableRGBColors} are on; the vanilla renderer would instead read the
- * hex digits as 16-color codes. Angelica is read reflectively: it is optional and its config class may change.
+ * hex digits as 16-color codes, except that {@link HexColors} teaches it the format. Angelica is read reflectively: it
+ * is optional and its config class may change.
  */
 public final class RgbSupport {
 
@@ -38,11 +39,14 @@ public final class RgbSupport {
                 return;
             case AUTO:
             default:
-                current = angelicaRgbEnabled() ? ColorMode.RGB : ColorMode.LEGACY;
+                Boolean angelica = angelicaRgb();
+                boolean rgb = angelica != null ? angelica : KunftigConfig.hexText && HexColors.works();
+                current = rgb ? ColorMode.RGB : ColorMode.LEGACY;
         }
     }
 
-    private static boolean angelicaRgbEnabled() {
+    /** Whether Angelica's font renderer draws 24-bit colors, or null when the text is not drawn by it. */
+    private static Boolean angelicaRgb() {
         if (!probed) {
             probed = true;
             try {
@@ -51,20 +55,20 @@ public final class RgbSupport {
                 rgbColorsField = config.getField("enableRGBColors");
                 Kunftig.LOG.info("Angelica detected: RGB nametags follow its enableFontRenderer/enableRGBColors");
             } catch (ClassNotFoundException e) {
-                Kunftig.LOG.info("Angelica not present: nametag colors are reduced to the 16 legacy colors");
+                Kunftig.LOG.info("Angelica not present: 24-bit colors are up to the game's own font renderer");
             } catch (NoSuchFieldException | LinkageError e) {
                 Kunftig.LOG.warn("This Angelica version has no RGB text switch; nametag colors use 16 colors", e);
             }
         }
         if (fontRendererField == null || rgbColorsField == null) {
-            return false;
+            return null;
         }
         try {
-            return fontRendererField.getBoolean(null) && rgbColorsField.getBoolean(null);
+            return fontRendererField.getBoolean(null) ? (Boolean) rgbColorsField.getBoolean(null) : null;
         } catch (IllegalAccessException | RuntimeException e) {
             fontRendererField = null;
             Kunftig.LOG.warn("Could not read Angelica's RGB switch; nametag colors use 16 colors", e);
-            return false;
+            return null;
         }
     }
 }

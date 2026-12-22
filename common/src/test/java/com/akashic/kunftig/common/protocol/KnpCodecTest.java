@@ -155,4 +155,15 @@ class KnpCodecTest {
         assertEquals(-1, KnpProtocol.negotiate(2, 5));
         assertEquals(-1, KnpProtocol.negotiate(0, 0));
     }
+
+    @Test
+    void playerNameRoundTrips() throws KnpDecodeException {
+        KnpMessage.PlayerName[] names = { new KnpMessage.PlayerName("Akashic", "{\"text\":\"a\"}", null, null),
+            new KnpMessage.PlayerName("Akashic", null, "{\"text\":\"b\"}", "\u00a7cAkashic"),
+            new KnpMessage.PlayerName("Akashic", null, null, null) };
+        for (KnpMessage.PlayerName name : names) {
+            org.junit.jupiter.api.Assertions.assertEquals(name, KnpCodec.decodeClientbound(KnpCodec.encode(name), 1));
+        }
+        org.junit.jupiter.api.Assertions.assertTrue(names[2].isEmpty());
+    }
 }
