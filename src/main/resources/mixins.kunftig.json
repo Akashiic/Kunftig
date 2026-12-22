@@ -24,6 +24,7 @@
     "combat.PlayerControllerMPChargeMixin",
     "nametag.EntityPlayerNickMixin",
     "nametag.FontRendererHexMixin",
+    "nametag.HodgepodgeHexMixin",
     "nametag.NecroTempusTabMixin",
     "nametag.NetHandlerPlayClientMixin",
     "nametag.RendererLivingEntityVisibilityMixin",

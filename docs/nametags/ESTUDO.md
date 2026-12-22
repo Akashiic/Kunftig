@@ -2,6 +2,8 @@
 
 > **Nota (2026-11):** o plugin Kunftig-Bukkit descrito aqui (grupos, comandos, API) foi removido do repositório; a rede
 > usa o TAB. Fica o motor do cliente e o protocolo (`PROTOCOL.md`). O texto abaixo continua como registro do desenho.
+>
+> **Nota (2026-12):** o servidor agora alimenta o motor, dentro do próprio mod: veja a seção 11.
 
 > Objetivo: nomes longos e coloridos (RGB e degradê) na **tab** e **acima da cabeça** em clientes 1.7.10, sem
 > texto quebrado, funcionando em servidores Bukkit (Thermos/Crucible 1.7.10 e Paper 1.21 do lobby), atrás do
@@ -165,14 +167,49 @@ Velocity/ViaVersion. Subir um servidor Minecraft aqui exigiria aceitar a EULA da
 
 ## 10. Limitações conhecidas e próximos passos
 
-* **Nome de exibição por jogador na tab** (`PlayerInfo.displayName` do 1.8): hoje a tab mostra prefixo + nome +
-  sufixo do time. Dá para adicionar como novo pacote do protocolo sem quebrar a versão 1 (ids novos são ignorados
-  por clientes antigos).
+* ~~**Nome de exibição por jogador na tab**~~: feito, no pacote `PLAYER_NAME` (seção 11).
 * **Modo transparente no Paper**: espelhar automaticamente times criados por outros plugins (ex.: TAB) exige
   interceptar pacotes (PacketEvents/ProtocolLib). Hoje a integração é pela API (`setTeamStyle`), que já cobre o
   caso "outro plugin é dono do time".
-* **Tab vanilla sem NecroTempus**: as colunas têm largura fixa no 1.7.10, então nomes longos invadem a coluna ao
-  lado. Com o NecroTempus (o caso do pack) a largura se ajusta.
+* ~~**Tab vanilla sem NecroTempus**~~: feito, a tab do 1.21.1 (`ModernTabList`, seção 11).
 * **Times com nome > 16 no Paper 1.18+**: o ViaRewind precisa encurtar o nome para clientes 1.7, e aí o nome não bate
   com o do estilo. Os times do próprio Kunftig têm 11 caracteres; afeta só `setTeamStyle` com nomes longos.
 * **Licença** do projeto ainda não foi escolhida.
+
+## 11. Nomes longos de ponta a ponta (2026-12, API 17)
+
+**Como é no Minecraft atual** (código do 1.21.1 e do 26.4.1):
+
+* O nome da **conta** continua com no máximo **16 caracteres** (`Player.MAX_NAME_LENGTH`). Não ficou maior.
+* A nametag é `prefixo do time + nome + sufixo`, componentes de texto sem limite e com cor hexadecimal.
+* A tab mostra o nome de exibição do jogador, se um plugin deu um (`PlayerInfo.displayName`); senão, a mesma linha da
+  nametag. As colunas têm a largura do maior nome.
+* Um "glyph" é um caractere comum que o resource pack desenha como imagem: o texto só precisa chegar inteiro. No 1.7.10
+  quem desenha é o NecroTempus.
+
+**No Kunftig:**
+
+| Peça | O que faz |
+|---|---|
+| `names/NameServer` | para cada cliente com o mod, manda o prefixo e o sufixo inteiros (`TEAM_STYLE`) antes do pacote vanilla do time, e o nick e o nome da tab (`PLAYER_NAME`) |
+| `S3EPacketTeamsMixin` | corta o pacote vanilla em 16 (32 com o NecroTempus 2.2) na hora de escrever, com hex trocado pela cor mais próxima: ninguém é desconectado, com ou sem o mod |
+| `bukkit/names/TabPlugin` | lê do plugin TAB o texto inteiro, que ele corta em 16 letras e 16 cores para o 1.7.10 |
+| `bukkit/names/EssentialsNicks` | o `/nick` do Essentials aparece também na nametag e na tab |
+| `HexColors`, `FontRendererHexMixin` | o texto do próprio jogo desenha `§x` em 24 bits, sem Angelica |
+| `HodgepodgeHexMixin` | o Hodgepodge, sem Angelica, trocava todo hex por uma das 16 cores antes de desenhar |
+| `ModernTabList` | a tab do 1.21.1, quando a do NecroTempus não está ligada |
+
+Tudo tem chave na categoria `nametag` do `kunftig.cfg`: `hexText`, `modernTabList`, `longNames`, `tabPlugin`,
+`essentialsNicks`. `-Dkunftig.names.disable=true` desliga a parte do servidor.
+
+**Conferido** numa cópia isolada (Crucible, TAB 5.4.0 e EssentialsX do servidor TEOF, NecroTempus 2.1.0, Hodgepodge
+2.8.10), com clientes ofuscados: prefixo de 17 letras em degradê com um glyph, sufixo com hex e acento, nick de 25
+letras, na nametag e na tab do NecroTempus, com e sem Angelica 2.1.53. Um cliente sem o Kunftig entrou e continuou
+conectado, com os nomes cortados.
+
+**A verificar:** o LuckPerms junto (o do servidor pede Java 11 ou mais novo e a cópia rodou em Java 8; os prefixos
+foram dados pelo comando do TAB); atrás do Velocity (se o TAB do **proxy** for quem manda os times, o backend não os vê);
+e o modpack completo dos jogadores.
+
+**Limites:** o `Team#setPrefix` do Bukkit continua recusando mais de 16 caracteres (use `KunftigNames`); o `/nick` do
+Essentials obedece ao `max-nick-length` dele e só aceita as 16 cores.

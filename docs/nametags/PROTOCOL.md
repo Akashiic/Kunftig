@@ -1,7 +1,7 @@
 # Kunftig Nametag Protocol (KNP), version 1
 
 Normative description of the plugin-message protocol between the Kunftig client mod (Minecraft 1.7.10) and a
-server-side implementation (the Kunftig Bukkit plugin). Reference implementation:
+server-side implementation (the mod itself on the server, `names/NameServer`). Reference implementation:
 `common/src/main/java/com/akashic/kunftig/common/protocol/`.
 
 ## 1. Transport
@@ -80,6 +80,7 @@ Capabilities (informational, the server may use them to adapt):
 | `0x02` | RESET | — (drop every style) |
 | `0x03` | TEAM_STYLE | see below |
 | `0x04` | TEAM_STYLE_REMOVE | String(64) `team` |
+| `0x05` | PLAYER_NAME | see below (added later; older clients ignore it) |
 
 **TEAM_STYLE** replaces the whole Kunftig style of one team:
 
@@ -92,6 +93,17 @@ VarInt      fields        bit 0 prefix, bit 1 suffix, bit 2 nameStyle, bit 3 vis
                                     n=underlined 8, o=italic 16; other bits: reject),
                                     VarInt count (0..16), count × Int rgb (0x000000..0xFFFFFF)
 [Byte visibility]         if bit 3: 0 always, 1 never, 2 hideForOtherTeams, 3 hideForOwnTeam
+```
+
+**PLAYER_NAME** replaces what one player is called:
+
+```
+String(64)  player        account name: the member of the team
+VarInt      fields        bit 0 nick, bit 1 tab name, bit 2 entry (other bits: reject); 0 forgets the player
+[String(8192) nickJson]   if bit 0: takes the place of the account name between the team's prefix and suffix,
+                          over the head and in the tab list
+[String(8192) tabJson]    if bit 1: the whole line of the tab list (1.8+'s PlayerInfo.displayName)
+[String(64) entry]        if bit 2: the name of the player's entry in the vanilla tab list, when a plugin changed it
 ```
 
 ## 5. Semantics
@@ -129,7 +141,7 @@ Let `P` be the prefix, `N` the member name and `S` the suffix, rendered as legac
 ### Colors
 
 Clients render 24-bit colors as Spigot's `§x§r§r§g§g§b§b` sequence only when their font renderer understands it
-(Angelica with `enableFontRenderer` and `enableRGBColors`); otherwise every color is reduced to the nearest of the 16
+(Angelica with `enableFontRenderer` and `enableRGBColors`, or the game's own one with Kunftig's `hexText`); otherwise every color is reduced to the nearest of the 16
 legacy colors (redmean distance). Colors that are exactly a legacy color always use the short `§c` form.
 
 ### Visibility

@@ -10,15 +10,16 @@ Each CI run (Actions) uploads two artifacts: **`kunftig-mod`**, the jar for `mod
 > [docs/nametags/ESTUDO.md](docs/nametags/ESTUDO.md); the protocol spec is in English:
 > [docs/nametags/PROTOCOL.md](docs/nametags/PROTOCOL.md).
 
-## Feature 1: modern nametag engine on the client (experimental)
-
-> Experimental, client side only. The server plugin (Kunftig-Bukkit) was removed: the network uses TAB. How the server
-> feeds the engine is still open.
+## Feature 1: long, 24-bit names in the tab list and over the head (server + client)
 
 A 1.7.10 client with Kunftig accepts team prefixes, suffixes and names of **any length**, with **24-bit colors** and
 **gradients**, in the tab list and above heads, never broken mid-color, as teams behave from 1.13/1.16 on. It receives
 them on the `kunftig:nametag` channel ([protocol](docs/nametags/PROTOCOL.md)) and overrides the team's data, not each
-screen, so it works with **NecroTempus** and **Angelica**.
+screen, so it works with **NecroTempus** (tab list, glyphs) and **Angelica**.
+
+With the same jar on the server, the whole prefixes and suffixes come from the plugin TAB or any scoreboard team, nicks
+from Essentials' `/nick`, and all of them from plugins with `KunftigNames` ([docs/API.md](docs/API.md), section 25).
+Clients without Kunftig get vanilla's 16 characters and stay connected.
 
 ## Feature 2: the 1.21.1 fishing API (server side)
 

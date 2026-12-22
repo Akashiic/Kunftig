@@ -1,6 +1,7 @@
 package com.akashic.kunftig.client.nametag;
 
 import java.util.Arrays;
+import java.util.function.UnaryOperator;
 
 import com.akashic.kunftig.common.text.LegacyText;
 
@@ -70,5 +71,35 @@ public final class HexColors {
             return palette[index];
         }
         return index >= 16 ? (color & 0xFCFCFC) >> 2 : color; // the second half of the palette is the shadows'
+    }
+
+    /**
+     * A text through another mod's filter, except for its 24-bit colors, which stay as they are: Hodgepodge changes
+     * each
+     * into the nearest of the 16 when Angelica is not there. Those of its own codes ({@code §u}, a shadow's color, and
+     * {@code §g}, a gradient's two) are left to it.
+     */
+    public static String keeping(String text, UnaryOperator<String> filter) {
+        StringBuilder out = new StringBuilder(text.length());
+        int from = 0;
+        int i = 0;
+        while (i + 1 < text.length()) {
+            if (LegacyText.isHexSequence(text, i)) {
+                out.append(filter.apply(text.substring(from, i)))
+                    .append(text, i, i + LegacyText.HEX_SEQUENCE_LENGTH);
+                i += LegacyText.HEX_SEQUENCE_LENGTH;
+                from = i;
+                continue;
+            }
+            char c = text.charAt(i);
+            char code = c == LegacyText.SECTION || c == '&' ? Character.toLowerCase(text.charAt(i + 1)) : 0;
+            int own = code == 'g' ? 2 : code == 'u' ? 1 : 0;
+            i += own > 0 ? 2 : 1;
+            for (; own > 0 && LegacyText.isHexSequence(text, i); own--) {
+                i += LegacyText.HEX_SEQUENCE_LENGTH;
+            }
+        }
+        return out.append(filter.apply(text.substring(from)))
+            .toString();
     }
 }

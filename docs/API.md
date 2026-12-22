@@ -1016,3 +1016,27 @@ if (KunftigApi.apiVersion() >= 16 && KunftigCamera.followsLockOn(jogador)) {
 * A sensibilidade do mouse não muda: com zoom alto a mira anda depressa.
 * Mensagem `ZOOM` (2) no canal `kunftig:camera`; um cliente anterior à API 16 a ignora.
 * **No jogo, a verificar.**
+
+## 25. Nomes longos na tab e na nametag (API 17)
+
+`KunftigNames` mostra nomes como os do Minecraft atual: qualquer tamanho, cor hexadecimal e os glyphs do resource pack
+do cliente. O nome da conta não muda (16 letras no máximo, como no 1.21.1).
+
+```java
+if (KunftigApi.apiVersion() >= 17 && KunftigNames.isAvailable()) {
+    KunftigNames.setNick(jogador, "§x§f§f§5§0§0§0Veterano das Trevas Eternas"); // na nametag e na tab
+    KunftigNames.setNick(jogador, null);                                        // volta ao nome da conta
+    KunftigNames.setTabName(jogador, "a linha inteira da tab");                 // como setPlayerListName, sem limite
+    KunftigNames.setPrefix(time, "§x§0§0§f§f§a§aImperador Supremo ");           // Team#setPrefix sem os 16 caracteres
+    KunftigNames.setSuffix(time, " §7[Clã dos Imortais]");
+}
+```
+
+* As cores são `§` e, para hex, `§x§r§r§g§g§b§b` (o que `ChatColor.of("#rrggbb")` dá nas versões novas). `&` não é
+  traduzido.
+* O nick entra entre o prefixo e o sufixo do time e vale mais que o do Essentials. O nick e o nome da tab são esquecidos
+  quando o jogador sai: ponha de novo no `PlayerJoinEvent`.
+* Quem não tem o mod no cliente vê a versão cortada em 16 caracteres e 16 cores, sem ser desconectado.
+  `drawsNames(jogador)` diz se o cliente desenha os nomes (ele avisa um instante depois de entrar).
+* Não é preciso código para o que já vem do plugin TAB e do `/nick` do Essentials: o mod lê os dois.
+* Conferido num Crucible isolado com o TAB e o Essentials; atrás do Velocity e no modpack completo, **a verificar**.
