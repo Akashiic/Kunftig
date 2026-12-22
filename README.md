@@ -128,6 +128,12 @@ it shows: hitting before it is full does less damage (`combat.attackCooldown`, o
 sword sweep, attack sounds, damage hearts and weapon damage, each with its own key. Details
 (Portuguese): [docs/combat/README.md](docs/combat/README.md).
 
+## Feature 13: sounds that stay on whoever makes them (client)
+
+1.21.1's entity-bound sounds for Forge mods: a sound follows its entity without stopping or starting over, placed every
+frame. AkashicFM (radio and iPod in someone's hand) and AkashicMixer use it when Kunftig is installed. See
+[docs/sounds/README.md](docs/sounds/README.md) (Portuguese).
+
 ## Repository layout
 
 | Path | Contents |

@@ -107,6 +107,12 @@ public final class ClientProxy extends CommonProxy {
                 .bus()
                 .register(com.akashic.kunftig.client.firstperson.CameraMotion.INSTANCE);
         }
+        if (!com.akashic.kunftig.client.sound.SoundFollower.disabled()) {
+            // The sounds that stay on their entity, as in 1.21.1: moved every frame.
+            FMLCommonHandler.instance()
+                .bus()
+                .register(com.akashic.kunftig.client.sound.SoundFollower.INSTANCE);
+        }
         if (!Boolean.getBoolean("kunftig.screen.disable")) {
             // The screen HUD and the lock-on (API 9).
             FMLCommonHandler.instance()

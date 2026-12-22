@@ -60,6 +60,8 @@
     "posture.NetHandlerPlayClientPostureMixin",
     "posture.ModelBipedPostureMixin",
     "posture.RenderPlayerPostureMixin",
+    "sound.SoundHandlerAccessor",
+    "sound.SoundManagerAccessor",
     "suggest.GuiChatSuggestMixin",
     "suggest.GuiSleepSuggestMixin",
     "suggest.GuiTextFieldSuggestMixin",

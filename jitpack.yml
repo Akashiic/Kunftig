@@ -1,2 +1,7 @@
+# JitPack builds this repository so AkashicFM and AkashicMixer can compile against it (the dev jar).
+jdk:
+  - openjdk21
 before_install:
   - ./gradlew setupCIWorkspace
+install:
+  - ./gradlew publishToMavenLocal -x test -x javadoc
