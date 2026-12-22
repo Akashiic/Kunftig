@@ -50,6 +50,14 @@ of both projects (open PRs, merge order, what is still to be checked on the real
   scales the damage of an early hit. The rest of 1.21.1's hit (Gabriel asked for all of it): `combat/ModernHit` (sweep,
   sounds, hearts), `combat/WeaponDamage` (the game's own weapons only), `client/combat/WeaponTooltip`, over
   `kunftig:combat` (`CombatWire`). Each has its key in the config. To be checked on Crucible and with TEOF's mods.
+* **First person of 1.21.1** (camera, hand and held items; no `kunftig-api` part; `docs/firstperson/README.md`):
+  `firstperson/HandTransform` is the pure part, one more transform applied right before the item is drawn
+  (`ItemRendererHandMixin`), so vanilla's code and the mods hooked to it still run; `client/firstperson/CameraMotion` the
+  camera. The sneaking eyes (0.35 lower) need both sides, because both work out the aim: `CombatWire.RULE_SNEAK_EYES`,
+  answered by the client. Its mixins have `require = 0`: check that they apply with
+  `-Dmixin.debug.countInjections=true` (without Angelica, whose own fail it). Items with an `IItemRenderer` stay where
+  their mod put them, unless listed in `firstPerson.flatItemRenderers`. Compared with the real 1.21.1 in the same poses,
+  also with Angelica, Backhand and Tinkers; on Crucible and on the players' modpack it is to be checked.
 * **Long names in the tab list and over the head** (`docs/nametags/ESTUDO.md`, section 11; reference 1.21.1, where the
   account name still has 16 characters at most): `names/NameServer` sends the whole prefix and suffix before each vanilla
   team packet, which `S3EPacketTeamsMixin` cuts only as it is written, so a client without the mod is never kicked;
@@ -121,7 +129,7 @@ of both projects (open PRs, merge order, what is still to be checked on the real
   It is then pinned in AkashicFishing's `libs/`.
 * **Dev harness** (`com.akashic.kunftig.dev`, enabled with `-Dkunftig.devHarness=true` and a `kunftig-rod-harness`
   file in the client's run directory: `caixa`, `skins`, `boss`, `overkill`, `blades`, `sb`, `models`, `modelcombos`,
-  `server`, `observer`, `fish`, `cells`, `edge`, `perf`, `ataque`, `names [host port [ticks]]`, `chat [vanilla | host port]`, `navio [model] [first case]`: what a big display costs
+  `server`, `observer`, `fish`, `cells`, `edge`, `perf`, `ataque`, `mao [antes]`, `names [host port [ticks]]`, `chat [vanilla | host port]`, `navio [model] [first case]`: what a big display costs
   per frame, single player, with the pack that declares it among the client's resource packs; the model is the
   display id, `expeditions:fragata`, and the headless dev client has left the world about 105 s after joining in
   every run of this harness, cause not found, so the later cases are run by naming the first one):

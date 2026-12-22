@@ -1,7 +1,9 @@
 package com.akashic.kunftig.combat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 
@@ -25,6 +27,15 @@ class CombatWireTest {
         assertEquals(CombatWire.HEARTS, hearts.op);
         assertEquals(64.0D, hearts.y);
         assertEquals(Short.MAX_VALUE, hearts.value);
+    }
+
+    @Test
+    void theSideOfAHit() {
+        assertEquals(-135.5F, CombatWire.read(CombatWire.hurt(-135.5F)).yaw);
+        assertNull(CombatWire.read(CombatWire.hurt(Float.NaN)));
+        assertNull(CombatWire.read(new byte[] { CombatWire.HURT, 1, 2 }));
+        assertTrue(CombatWire.isSneakEyes(CombatWire.sneakEyes()));
+        assertFalse(CombatWire.isSneakEyes(CombatWire.rules(1)));
     }
 
     @Test

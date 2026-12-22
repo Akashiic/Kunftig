@@ -23,6 +23,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  * (client: no keys, the channel is never registered), {@code -Dkunftig.screen.disable=true} the screen HUD and the
  * lock-on (client), {@code -Dkunftig.suggestions.disable=true} the chat suggestions (client: vanilla's Tab; server: the
  * channel is not answered), {@code -Dkunftig.combat.disable=true} the attack charge and its indicator,
+ * {@code -Dkunftig.firstPerson.disable=true} the camera and the hand of 1.21.1,
  * {@code -Dkunftig.names.disable=true} the server's side of the long names. Nametag and
  * particle mixins are listed as {@code client} in
  * {@code mixins.kunftig.json}, so a dedicated server never applies them. No mixin targets a Bukkit class: coremods may
@@ -42,6 +43,7 @@ public final class KunftigMixinPlugin implements IMixinConfigPlugin {
     private static final String SCREEN_PACKAGE = "com.akashic.kunftig.mixin.mixins.screen.";
     private static final String BLADE_PACKAGE = "com.akashic.kunftig.mixin.mixins.blade.";
     private static final String COMBAT_PACKAGE = "com.akashic.kunftig.mixin.mixins.combat.";
+    private static final String FIRST_PERSON_PACKAGE = "com.akashic.kunftig.mixin.mixins.firstperson.";
     private static final String NAMES_PACKAGE = "com.akashic.kunftig.mixin.mixins.names.";
     private static final String SUGGEST_PACKAGE = "com.akashic.kunftig.mixin.mixins.suggest.";
 
@@ -97,6 +99,9 @@ public final class KunftigMixinPlugin implements IMixinConfigPlugin {
             return false;
         }
         if (mixinClassName.startsWith(COMBAT_PACKAGE) && Boolean.getBoolean("kunftig.combat.disable")) {
+            return false;
+        }
+        if (mixinClassName.startsWith(FIRST_PERSON_PACKAGE) && Boolean.getBoolean("kunftig.firstPerson.disable")) {
             return false;
         }
         if (mixinClassName.startsWith(NAMES_PACKAGE) && Boolean.getBoolean("kunftig.names.disable")) {

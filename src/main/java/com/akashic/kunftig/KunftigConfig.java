@@ -45,6 +45,12 @@ public final class KunftigConfig {
 
     public static boolean chatSuggestions = true;
 
+    public static boolean firstPersonCamera = true;
+    public static boolean firstPersonHand = true;
+    public static float damageTilt = 1.0F;
+    public static String[] flatItemRenderers = {};
+    public static boolean sneakEyeHeight = true;
+
     private static Configuration file;
 
     private KunftigConfig() {}
@@ -160,6 +166,39 @@ public final class KunftigConfig {
             true,
             "Server side. The game's own weapons and tools do 1.21.1's damage (iron sword 6, iron axe 9). false: "
                 + "1.7.10's (7 and 6). Mods' weapons are never changed.");
+
+        category = "firstPerson";
+        config.setCategoryComment(category, "The camera, the hand and the held items of 1.21.1 in the first person.");
+        firstPersonCamera = config.getBoolean(
+            "camera",
+            category,
+            true,
+            "Client side. The camera of 1.21.1: bobbing, smooth sneaking, tilt toward the side of the damage, field of "
+                + "view in lava, cinematic camera. false: 1.7.10's.");
+        firstPersonHand = config.getBoolean(
+            "hand",
+            category,
+            true,
+            "Client side. Items, blocks, the bow and the map are held and swung as in 1.21.1. false: as in 1.7.10.");
+        damageTilt = config.getFloat(
+            "damageTilt",
+            category,
+            1.0F,
+            0.0F,
+            1.0F,
+            "Client side. How much the camera tilts when the player is hurt (the option Damage Tilt of 1.21.1).");
+        flatItemRenderers = config.getStringList(
+            "flatItemRenderers",
+            category,
+            new String[] { "tconstruct.client.FlexibleToolRenderer" },
+            "Client side. Classes of mods' item renderers that draw a flat icon where the game would, and so are held as "
+                + "in 1.21.1. The other renderers keep the place their mod gave them.");
+        sneakEyeHeight = config.getBoolean(
+            "sneakEyeHeight",
+            category,
+            true,
+            "Server side. The eyes of a sneaking player come down 0.35 of a block as in 1.21.1, for aiming too. Only for "
+                + "clients with this mod.");
 
         category = "fishing";
         config.setCategoryComment(

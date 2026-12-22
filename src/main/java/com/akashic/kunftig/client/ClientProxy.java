@@ -101,6 +101,12 @@ public final class ClientProxy extends CommonProxy {
             MinecraftForge.EVENT_BUS.register(com.akashic.kunftig.client.combat.IndicatorOption.INSTANCE);
             MinecraftForge.EVENT_BUS.register(com.akashic.kunftig.client.combat.WeaponTooltip.INSTANCE);
         }
+        if (!com.akashic.kunftig.firstperson.SneakEyes.disabled()) {
+            // The first person of 1.21.1: where the eyes are, for aiming.
+            FMLCommonHandler.instance()
+                .bus()
+                .register(com.akashic.kunftig.client.firstperson.CameraMotion.INSTANCE);
+        }
         if (!Boolean.getBoolean("kunftig.screen.disable")) {
             // The screen HUD and the lock-on (API 9).
             FMLCommonHandler.instance()
