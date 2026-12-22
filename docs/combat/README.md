@@ -1,0 +1,75 @@
+# Indicador de ataque e recarga do golpe (1.9+)
+
+A barra de recarga do Minecraft atual, na mira ou ao lado da hotbar, e a regra de combate que ela mostra. A referência
+é o código do **26.4.1** (`Hud`, `Player`, `Minecraft`, `MultiPlayerGameMode`, `ServerGamePacketListenerImpl`), lido no
+jar oficial.
+
+![No cliente de desenvolvimento](indicador.png)
+
+## A barra
+
+* **Na mira** (padrão): a espadinha enche abaixo da mira. Cheia, some; com um ser vivo sob a mira e uma arma mais lenta
+  que a mão, aparece cheia com um `+`, "pronto para bater". Só em primeira pessoa.
+* **Ao lado da hotbar**: a espada enche de baixo para cima e some quando cheia.
+* **A opção** "Indicador de ataque" (Não, Mira, Barra) fica nas configurações de vídeo, como no original. O Angelica e o
+  OptiFine trocam essa tela pela deles; com um deles, o botão fica na tela de Opções.
+* As imagens são as do jogo atual, nos mesmos caminhos (`minecraft:textures/gui/sprites/hud/`): um pacote de texturas
+  recente que as troque funciona aqui.
+
+## O que liga a barra
+
+Um contador de ticks desde o último golpe, dividido pelo tempo de recarga da arma (`20 / velocidade de ataque`). Volta a
+zero ao acertar, ao clicar no ar, ao trocar de item e ao largar um bloco antes de quebrar. Bater num bloco não zera.
+
+| Na mão | Golpes por segundo | Recarga |
+|---|---|---|
+| Nada, ou qualquer outro item | 4 | 0,25 s |
+| Espada | 1,6 | 0,625 s |
+| Picareta | 1,2 | 0,83 s |
+| Pá | 1 | 1 s |
+| Machado de madeira ou pedra / ferro / os demais | 0,8 / 0,9 / 1 | 1,25 / 1,11 / 1 s |
+| Enxada de madeira ou ouro / pedra / ferro / as demais | 1 / 2 / 3 / 4 | 1 / 0,5 / 0,33 / 0,25 s |
+
+* Pressa soma 10% por nível à velocidade, Fadiga tira 10%.
+* **Itens de mods**: os que estendem as classes do jogo seguem a tabela. Dos outros, o que bloqueia com o botão direito
+  (armas do Tinkers) ou soma 4 ou mais de dano conta como espada, e o resto pela classe de ferramenta. Essa parte é
+  escolha do Kunftig: o original não tem de onde tirar.
+* **Um item pode ter a sua**: um modificador `generic.attackSpeed` no NBT `AttributeModifiers` (ou no código do mod) vale
+  no lugar da tabela, como no 1.9+: `-2.4` dá 1,6. Peças de armadura também contam.
+
+## A regra de dano (servidor)
+
+`combat.attackCooldown` em `config/kunftig.cfg`, **ligada por padrão**. Com `c` a carga, de 0 a 1:
+
+* o dano da arma é multiplicado por `0,2 + 0,8 c²`, e o dos encantamentos por `c`;
+* crítico e empurrão de corrida só com `c > 0,9`, e um golpe correndo não é crítico.
+
+Desligada, o combate é o do 1.7.10 e a barra continua, só visual. O mesmo num servidor sem Kunftig.
+
+* O cliente do 1.7.10 manda o movimento do braço **antes** do ataque (o 1.9+ manda depois), e o braço zera a carga no
+  servidor: a carga que havia é guardada para o ataque que vem junto (`AttackCharge#swing`).
+* A carga conta os ticks do servidor, não os pacotes do cliente.
+* Uma arma que causa o próprio dano (`onLeftClickEntity`, as do Tinkers) tem esse dano multiplicado pelo mesmo fator.
+* Máquinas que batem com um jogador falso batem com força total. O dano de plugins e de magias não passa por aqui.
+* O servidor avisa os clientes ao entrar, no canal `kunftig:combat` (1 byte), só para prever se o golpe corta a corrida.
+
+## O que não veio
+
+O golpe em área das espadas, os sons de ataque, a mão que desce enquanto recarrega e a linha "Velocidade de Ataque" em
+toda arma. Os danos das armas também seguem os do 1.7.10 (espada de ferro 7, não 6).
+
+Numa janela de largura par, a mira do 1.7.10 fica um pixel de interface à direita e abaixo da do jogo atual; a barra fica
+no lugar exato do original.
+
+## Desligar
+
+`-Dkunftig.combat.disable=true` tira tudo, no cliente ou no servidor.
+
+## Verificação
+
+* `AttackChargeTest`.
+* `ataque` no arquivo `kunftig-rod-harness`: bate numa vaca com o clique de verdade, num mundo local, e compara o dano com
+  a fórmula. Todos os golpes conferem no cliente de desenvolvimento e no **ofuscado** (`runObfClient`), com Backhand 1.4.1
+  e com Angelica 2.2.59.
+* **A verificar:** no Crucible, com plugins de combate, com dois jogadores (PvP), com armas do Tinkers em jogo e no
+  cliente do TEOF com todos os mods.

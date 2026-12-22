@@ -3,7 +3,9 @@ package com.akashic.kunftig;
 import java.io.File;
 
 import net.minecraftforge.common.config.Configuration;
+import net.minecraftforge.common.config.Property;
 
+import com.akashic.kunftig.combat.IndicatorPosition;
 import com.akashic.kunftig.fishing.FishingProfile;
 
 /** {@code config/kunftig.cfg}. Plain Forge configuration: Kunftig has no library dependency. */
@@ -21,6 +23,10 @@ public final class KunftigConfig {
     public static boolean nametagEnabled = true;
     public static boolean nametagVisibility = true;
     public static ColorModeSetting nametagColorMode = ColorModeSetting.AUTO;
+
+    public static IndicatorPosition attackIndicator = IndicatorPosition.CROSSHAIR;
+    public static boolean attackCooldown = true;
+
     public static boolean debug = false;
 
     public static boolean fishingEnabled = true;
@@ -29,9 +35,30 @@ public final class KunftigConfig {
     public static boolean fishingCatchAim = false;
     public static boolean fishingModernBobber = false;
 
+    private static File configFile;
+
     private KunftigConfig() {}
 
+    private static Property indicator(Configuration config) {
+        return config.get(
+            "combat",
+            "attackIndicator",
+            IndicatorPosition.CROSSHAIR.name(),
+            "Client side. Where the attack indicator is drawn (the option of the video settings).",
+            new String[] { "OFF", "CROSSHAIR", "HOTBAR" });
+    }
+
+    /** The option of the video settings, kept in the file. */
+    public static void setAttackIndicator(IndicatorPosition position) {
+        attackIndicator = position;
+        Configuration config = new Configuration(configFile);
+        config.load();
+        indicator(config).set(position.name());
+        config.save();
+    }
+
     static void load(File file) {
+        configFile = file;
         Configuration config = new Configuration(file);
         config.load();
 
@@ -58,6 +85,17 @@ public final class KunftigConfig {
                 + "LEGACY: always 16 colors.",
             new String[] { "AUTO", "RGB", "LEGACY" });
         nametagColorMode = ColorModeSetting.valueOf(mode);
+
+        category = "combat";
+        config.setCategoryComment(category, "The attack charge of 1.9+ and its indicator.");
+        attackIndicator = IndicatorPosition.valueOf(indicator(config).getString());
+        attackCooldown = config.getBoolean(
+            "attackCooldown",
+            category,
+            true,
+            "Server side. An attack before the charge is full does less damage (down to 20%), and only one above 90% "
+                + "can be critical or knock back for sprinting, as in 1.9+. false: 1.7.10's combat; the indicator is "
+                + "still drawn.");
 
         category = "fishing";
         config.setCategoryComment(

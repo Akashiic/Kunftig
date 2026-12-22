@@ -1,3 +1,7 @@
+kunftig.options.attackIndicator=Attack Indicator
+kunftig.options.attack.crosshair=Crosshair
+kunftig.options.attack.hotbar=Hotbar
+attribute.name.generic.attackSpeed=Attack Speed
 key.categories.kunftig=Kunftig
 key.kunftig.especial=Special
 key.kunftig.habilidade=Skill

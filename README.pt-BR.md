@@ -91,6 +91,12 @@ Para portar mods do Minecraft atual sem reescrever a lógica: codecs NBT no form
 entidades como os *attachments* do NeoForge (`AttachmentType`) e o `Mth`, `Vec3` e `BlockPos` modernos, em
 `com.akashic.kunftig.modern`. Java 8, só Forge, sem protocolo de rede. Guia: [docs/modern/API.md](docs/modern/API.md).
 
+## Recurso 12: o indicador de ataque (cliente + servidor)
+
+A barra de recarga do golpe do 1.9+, na mira ou ao lado da hotbar, com a opção nas configurações de vídeo, e a regra que
+ela mostra: bater antes de encher tira menos dano (`combat.attackCooldown`, ligada por padrão no servidor). Veja
+[docs/combat/README.md](docs/combat/README.md).
+
 ## Instalação
 
 | Onde | Jar | Requisitos |
