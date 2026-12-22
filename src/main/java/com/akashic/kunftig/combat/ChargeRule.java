@@ -13,14 +13,13 @@ import cpw.mods.fml.common.gameevent.PlayerEvent;
 
 /**
  * Whether the attack charge weighs on the damage ({@code Player#attack} of 1.9+). The server decides
- * ({@code combat.attackCooldown}) and tells Kunftig clients on join, with one byte on {@link #CHANNEL}: the client
- * needs it only to predict whether a sprinting hit stops the sprint. Until told, a client plays by 1.7.10's rules.
+ * ({@code combat.attackCooldown}) and tells Kunftig clients on join, on {@link CombatWire#CHANNEL}: the client
+ * needs it to predict whether a sprinting hit stops the sprint and for the weapons' descriptions. Until told, a client
+ * plays by 1.7.10's rules.
  */
 public final class ChargeRule {
 
     public static final ChargeRule INSTANCE = new ChargeRule();
-    public static final String CHANNEL = "kunftig:combat";
-    private static final byte ON = 1;
 
     private static volatile boolean client;
 
@@ -30,14 +29,14 @@ public final class ChargeRule {
         return Boolean.getBoolean("kunftig.combat.disable");
     }
 
-    /** Client: a new connection starts with 1.7.10's rules. */
-    public static void resetClient() {
-        client = false;
+    /** Client: what the server announced. */
+    public static void setClient(boolean on) {
+        client = on;
     }
 
-    /** Client: the server's announcement. */
-    public static void receive(byte[] payload) {
-        client = payload != null && payload.length >= 1 && payload[0] == ON;
+    /** Client: whether this server weighs the charge. */
+    public static boolean onClient() {
+        return client;
     }
 
     /** The charge of the player's attack under way when the rule applies to it; null when 1.7.10's rules do. */
@@ -58,10 +57,13 @@ public final class ChargeRule {
 
     @SubscribeEvent
     public void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (KunftigConfig.attackCooldown && event.player instanceof EntityPlayerMP
-            && ((EntityPlayerMP) event.player).playerNetServerHandler != null) {
+        // Again, for a world of this computer opened after a server with other rules.
+        WeaponDamage.apply(KunftigConfig.modernWeaponDamage);
+        int rules = (KunftigConfig.attackCooldown ? CombatWire.RULE_CHARGE : 0)
+            | (KunftigConfig.modernWeaponDamage ? CombatWire.RULE_DAMAGE : 0);
+        if (event.player instanceof EntityPlayerMP && ((EntityPlayerMP) event.player).playerNetServerHandler != null) {
             ((EntityPlayerMP) event.player).playerNetServerHandler
-                .sendPacket(new S3FPacketCustomPayload(CHANNEL, new byte[] { ON }));
+                .sendPacket(new S3FPacketCustomPayload(CombatWire.CHANNEL, CombatWire.rules(rules)));
         }
     }
 
@@ -73,9 +75,13 @@ public final class ChargeRule {
     public void onHurt(LivingHurtEvent event) {
         if (event.source.getEntity() instanceof EntityPlayerMP
             && event.source.getSourceOfDamage() == event.source.getEntity()) {
-            AttackCharge charge = applied((EntityPlayer) event.source.getEntity());
+            EntityPlayer player = (EntityPlayer) event.source.getEntity();
+            AttackCharge charge = AttackCharge.of(player);
             if (charge != null && charge.isItemAttacking()) {
-                event.ammount *= AttackCharge.damageFactor(charge.attackScale());
+                charge.itemHit();
+                if (applied(player) != null) {
+                    event.ammount *= AttackCharge.damageFactor(charge.attackScale());
+                }
             }
         }
     }

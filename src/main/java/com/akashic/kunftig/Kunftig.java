@@ -52,6 +52,7 @@ public final class Kunftig {
                 .bus()
                 .register(com.akashic.kunftig.combat.ChargeRule.INSTANCE);
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(com.akashic.kunftig.combat.ChargeRule.INSTANCE);
+            com.akashic.kunftig.combat.WeaponDamage.apply(KunftigConfig.modernWeaponDamage);
         }
         // Modern primitives for mods: entity attachments are created with players and copied on respawn.
         net.minecraftforge.common.MinecraftForge.EVENT_BUS

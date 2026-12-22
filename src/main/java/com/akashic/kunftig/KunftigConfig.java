@@ -26,6 +26,9 @@ public final class KunftigConfig {
 
     public static IndicatorPosition attackIndicator = IndicatorPosition.CROSSHAIR;
     public static boolean attackCooldown = true;
+    public static boolean sweepAttack = true;
+    public static boolean attackEffects = true;
+    public static boolean modernWeaponDamage = true;
 
     public static boolean debug = false;
 
@@ -96,6 +99,23 @@ public final class KunftigConfig {
             "Server side. An attack before the charge is full does less damage (down to 20%), and only one above 90% "
                 + "can be critical or knock back for sprinting, as in 1.9+. false: 1.7.10's combat; the indicator is "
                 + "still drawn.");
+        sweepAttack = config.getBoolean(
+            "sweepAttack",
+            category,
+            true,
+            "Server side, with attackCooldown. A full hit with a sword, on the ground and not sprinting, also hits what "
+                + "is beside the target for 1 of damage.");
+        attackEffects = config.getBoolean(
+            "attackEffects",
+            category,
+            true,
+            "Server side. The attack sounds of 1.9+, the sweep's particle and the hearts a strong hit takes out.");
+        modernWeaponDamage = config.getBoolean(
+            "modernWeaponDamage",
+            category,
+            true,
+            "Server side. The game's own weapons and tools do 1.21.1's damage (iron sword 6, iron axe 9). false: "
+                + "1.7.10's (7 and 6). Mods' weapons are never changed.");
 
         category = "fishing";
         config.setCategoryComment(

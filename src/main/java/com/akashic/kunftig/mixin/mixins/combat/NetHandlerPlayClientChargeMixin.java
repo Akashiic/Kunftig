@@ -9,21 +9,22 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.akashic.kunftig.combat.ChargeRule;
+import com.akashic.kunftig.client.combat.CombatClient;
+import com.akashic.kunftig.combat.CombatWire;
 
-/** Client: whether this server weighs the attack charge ({@link ChargeRule}). */
+/** Client: the server's combat rules and what a hit shows ({@link CombatWire}). */
 @Mixin(NetHandlerPlayClient.class)
 public abstract class NetHandlerPlayClientChargeMixin {
 
     @Inject(method = "handleJoinGame", at = @At("HEAD"))
     private void kunftig$chargeJoinGame(S01PacketJoinGame packet, CallbackInfo ci) {
-        ChargeRule.resetClient();
+        CombatClient.joined();
     }
 
     @Inject(method = "handleCustomPayload", at = @At("HEAD"), cancellable = true)
     private void kunftig$chargePayload(S3FPacketCustomPayload packet, CallbackInfo ci) {
-        if (ChargeRule.CHANNEL.equals(packet.func_149169_c())) {
-            ChargeRule.receive(packet.func_149168_d());
+        if (CombatWire.CHANNEL.equals(packet.func_149169_c())) {
+            CombatClient.receive(packet.func_149168_d());
             ci.cancel();
         }
     }

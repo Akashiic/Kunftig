@@ -96,6 +96,7 @@ public final class ClientProxy extends CommonProxy {
                 .register(com.akashic.kunftig.client.combat.AttackIndicator.INSTANCE);
             MinecraftForge.EVENT_BUS.register(com.akashic.kunftig.client.combat.AttackIndicator.INSTANCE);
             MinecraftForge.EVENT_BUS.register(com.akashic.kunftig.client.combat.IndicatorOption.INSTANCE);
+            MinecraftForge.EVENT_BUS.register(com.akashic.kunftig.client.combat.WeaponTooltip.INSTANCE);
         }
         if (!Boolean.getBoolean("kunftig.screen.disable")) {
             // The screen HUD and the lock-on (API 9).

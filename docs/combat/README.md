@@ -62,10 +62,35 @@ Desligada, o combate é o do 1.7.10 e a barra continua, só visual. O mesmo num 
 * Máquinas que batem com um jogador falso batem com força total. O dano de plugins e de magias não passa por aqui.
 * O servidor avisa os clientes ao entrar, no canal `kunftig:combat` (1 byte), só para prever se o golpe corta a corrida.
 
+## O golpe do 1.21.1
+
+![Golpe em área e corações de dano](golpe.png)
+
+* **Golpe em área** (`combat.sweepAttack`): um golpe cheio de espada, no chão e sem correr, acerta também quem está a até
+  1 bloco do alvo e 3 do jogador: 1 de dano mais o dos encantamentos, e um empurrão. Vale para as espadas que estendem a
+  do jogo, e só com a recarga ligada. Passa pelos eventos normais de dano, então regiões protegidas e times valem.
+* **Sons e corações** (`combat.attackEffects`): forte, fraco, crítico, em área, empurrão e sem dano, com os arquivos da
+  Mojang; os corações escuros saem quando o alvo perde mais de 2 de vida. As armas do Tinkers têm o som forte ou fraco e
+  os corações.
+* **Dano das armas do jogo** (`combat.modernWeaponDamage`), entre parênteses o do 1.7.10:
+
+  | | Madeira | Pedra | Ferro | Ouro | Diamante |
+  |---|---|---|---|---|---|
+  | Espada | 4 (5) | 5 (6) | 6 (7) | 4 (5) | 7 (8) |
+  | Machado | 7 (4) | 9 (5) | 9 (6) | 7 (4) | 9 (7) |
+  | Picareta | 2 (3) | 3 (4) | 4 (5) | 2 (3) | 5 (6) |
+  | Pá | 2,5 (2) | 3,5 (3) | 4,5 (4) | 2,5 (2) | 5,5 (5) |
+
+  Vale também para os monstros que as seguram. As armas de mods não mudam, nem uma do jogo que outro mod já tenha
+  mudado.
+* **Descrição**: "Na mão principal", o dano total e a velocidade de ataque, como no 1.21.1.
+
+Os quatro valores ficam em `config/kunftig.cfg` no servidor, todos ligados por padrão.
+
 ## O que não veio
 
-O golpe em área das espadas, os sons de ataque, os corações de dano e a linha "Velocidade de Ataque" em toda arma. Os
-danos das armas também seguem os do 1.7.10 (espada de ferro 7, não 6; machado de ferro 6, não 9).
+Os encantamentos e poções continuam os do 1.7.10: a Afiação V soma 6,25 (3 no 1.21.1) e a Força multiplica o dano em vez
+de somar 3 por nível. Alcance Amplo, tridente e maça não existem no 1.7.10.
 
 Numa janela de largura par, a mira do 1.7.10 fica um pixel de interface à direita e abaixo da do jogo atual; a barra fica
 no lugar exato do original.
@@ -76,9 +101,9 @@ no lugar exato do original.
 
 ## Verificação
 
-* `AttackChargeTest`.
+* `AttackChargeTest` e `CombatWireTest`.
 * `ataque` no arquivo `kunftig-rod-harness`: bate numa vaca com o clique de verdade, num mundo local, e compara o dano com
   a fórmula. Todos os golpes conferem no cliente de desenvolvimento e no **ofuscado** (`runObfClient`), com Backhand 1.4.1
   e com Angelica 2.2.59.
-* **A verificar:** no Crucible, com plugins de combate, com dois jogadores (PvP), com armas do Tinkers em jogo e no
+* **A verificar:** o empurrão de corrida em jogo, no Crucible, com plugins de combate, com dois jogadores (PvP), com armas do Tinkers em jogo e no
   cliente do TEOF com todos os mods.

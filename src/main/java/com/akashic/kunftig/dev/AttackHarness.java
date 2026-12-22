@@ -45,6 +45,8 @@ public final class AttackHarness {
     private int next;
     private String shot;
     private EntityCow cow;
+    /** Next to it, for the sweep. */
+    private EntityCow beside;
     private int failures;
 
     private AttackHarness() {
@@ -57,35 +59,46 @@ public final class AttackHarness {
         after(20, () -> hold(new ItemStack(Items.iron_sword)));
         after(30, () -> shot("mira-cheia"));
         after(1, () -> hand("carga cheia", 1.0F, 1.0F));
-        hit(4, "espada cheia", 7.0F, 1.0F);
-        after(5, () -> hand("espada, 5 ticks", 0.05F, 0.25F));
-        after(1, () -> shot("mira-espada-carregando"));
-        hit(3, "espada, 9 ticks", 7.0F, 9.5F / 12.5F);
-        hit(3, "espada, clique seguido", 7.0F, 3.5F / 12.5F);
+        hit(4, "espada cheia", 6.0F, 1.0F);
+        after(1, () -> shot("varredura"));
+        after(4, () -> hand("espada, 5 ticks", 0.05F, 0.25F));
+        after(1, () -> {
+            float lost = 1000.0F - beside.getHealth();
+            failures += lost == 1.0F ? 0 : 1;
+            Kunftig.LOG.info("ATTACK HARNESS: {} beside the target: {} of damage", lost == 1.0F ? "ok" : "WRONG", lost);
+        });
+        after(0, () -> shot("mira-espada-carregando"));
+        hit(3, "espada, 9 ticks", 6.0F, 9.5F / 12.5F);
+        hit(3, "espada, clique seguido", 6.0F, 3.5F / 12.5F);
         after(20, () -> hold(new ItemStack(Items.diamond_axe)));
         after(8, () -> shot("mira-machado-trocado"));
-        hit(20, "machado cheio", 7.0F, 1.0F);
-        hit(10, "machado na metade", 7.0F, 10.5F / 20.0F);
-        after(30, () -> mc.thePlayer.jump());
-        hit(9, "crítico cheio", 7.0F * 1.5F, 1.0F);
+        hit(20, "machado cheio", 9.0F, 1.0F);
+        hit(10, "machado na metade", 9.0F, 10.5F / 20.0F);
+        after(4, () -> shot("coracoes"));
+        after(26, () -> mc.thePlayer.jump());
+        hit(9, "crítico cheio", 9.0F * 1.5F, 1.0F);
         after(3, () -> mc.thePlayer.jump());
-        hit(9, "sem crítico, 12 ticks", 7.0F, 12.5F / 20.0F);
+        hit(9, "sem crítico, 12 ticks", 9.0F, 12.5F / 20.0F);
         after(10, () -> {
             ItemStack sharp = new ItemStack(Items.iron_sword);
             sharp.addEnchantment(net.minecraft.enchantment.Enchantment.sharpness, 4); // +5 (1.7.10)
             hold(sharp);
         });
-        hit(25, "afiação cheia", 7.0F, 1.0F, 5.0F);
-        hit(6, "afiação, 6 ticks", 7.0F, 6.5F / 12.5F, 5.0F);
+        hit(25, "afiação cheia", 6.0F, 1.0F, 5.0F);
+        hit(6, "afiação, 6 ticks", 6.0F, 6.5F / 12.5F, 5.0F);
         after(10, () -> hold(new ItemStack(Items.diamond_axe)));
         after(30, () -> KunftigConfig.attackIndicator = IndicatorPosition.HOTBAR);
-        hit(10, "machado cheio", 7.0F, 1.0F);
+        hit(10, "machado cheio", 9.0F, 1.0F);
         after(3, () -> shot("barra-comeco"));
         after(9, () -> shot("barra-meio"));
         after(6, () -> shot("barra-fim"));
         after(4, () -> {
             KunftigConfig.attackIndicator = IndicatorPosition.CROSSHAIR;
             mc.thePlayer.rotationPitch = -60.0F;
+            for (net.minecraft.item.Item item : new net.minecraft.item.Item[] { Items.iron_sword, Items.iron_axe,
+                Items.stone_shovel, Items.stone_hoe, Items.diamond, Items.bow }) {
+                Kunftig.LOG.info("ATTACK HARNESS: tooltip {}", new ItemStack(item).getTooltip(mc.thePlayer, false));
+            }
         });
         after(20, () -> {
             click();
@@ -108,9 +121,11 @@ public final class AttackHarness {
     }
 
     static void install() {
+        AttackHarness harness = new AttackHarness();
         FMLCommonHandler.instance()
             .bus()
-            .register(new AttackHarness());
+            .register(harness);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(harness);
         Kunftig.LOG.warn("Kunftig DEV ATTACK HARNESS enabled: this client will take screenshots and quit");
     }
 
@@ -129,8 +144,13 @@ public final class AttackHarness {
     }
 
     private void spawnCow() {
+        cow = cow(0.5D);
+        beside = cow(1.6D);
+    }
+
+    private static EntityCow cow(double x) {
         EntityPlayerMP player = server();
-        cow = new EntityCow(player.worldObj);
+        EntityCow cow = new EntityCow(player.worldObj);
         cow.getEntityAttribute(SharedMonsterAttributes.maxHealth)
             .setBaseValue(1000.0D);
         cow.getEntityAttribute(SharedMonsterAttributes.movementSpeed)
@@ -138,8 +158,9 @@ public final class AttackHarness {
         cow.getEntityAttribute(SharedMonsterAttributes.knockbackResistance)
             .setBaseValue(1.0D);
         cow.setHealth(1000.0F);
-        cow.setLocationAndAngles(0.5D, 4.0D, 2.5D, 90.0F, 0.0F);
+        cow.setLocationAndAngles(x, 4.0D, 2.5D, 90.0F, 0.0F);
         player.worldObj.spawnEntityInWorld(cow);
+        return cow;
     }
 
     private void hold(ItemStack stack) {
@@ -221,6 +242,16 @@ public final class AttackHarness {
         boolean good = height >= min && height <= max;
         failures += good ? 0 : 1;
         Kunftig.LOG.info("ATTACK HARNESS: {} hand, {}: {}", good ? "ok" : "WRONG", name, height);
+    }
+
+    @SubscribeEvent
+    public void onSound(net.minecraftforge.client.event.sound.PlaySoundEvent17 event) {
+        if (event.result == null) {
+            failures++;
+        }
+        if (event.result == null || event.name.contains("attack")) {
+            Kunftig.LOG.info("ATTACK HARNESS: sound {}, {}", event.name, event.result == null ? "silent" : "played");
+        }
     }
 
     private Runnable pending;

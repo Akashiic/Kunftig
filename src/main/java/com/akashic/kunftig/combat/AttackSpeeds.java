@@ -86,6 +86,13 @@ public final class AttackSpeeds {
             .get(attribute);
     }
 
+    /** For the item's description: the speed with it in hand, NaN when it is no tool or writes its own. */
+    public static double ofTool(ItemStack stack) {
+        double kind = byKind(stack);
+        boolean tool = kind != 0.0D || stack.getItem() instanceof ItemHoe;
+        return tool && modifiers(stack, ATTRIBUTE).isEmpty() ? BASE + kind : Double.NaN;
+    }
+
     private static double byKind(ItemStack stack) {
         Item item = stack.getItem();
         if (item instanceof ItemSword) {

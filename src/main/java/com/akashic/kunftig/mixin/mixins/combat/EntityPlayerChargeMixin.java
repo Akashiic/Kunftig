@@ -6,6 +6,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.DamageSource;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -18,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.akashic.kunftig.combat.AttackCharge;
 import com.akashic.kunftig.combat.AttackSpeeds;
 import com.akashic.kunftig.combat.ChargeRule;
+import com.akashic.kunftig.combat.ModernHit;
 
 /**
  * The attack charge of 1.9+: every player has one, and while {@link ChargeRule} is on, vanilla's attack weighs it as
@@ -43,12 +45,24 @@ public abstract class EntityPlayerChargeMixin implements AttackCharge.Holder {
     @Inject(method = "attackTargetEntityWithCurrentItem", at = @At("HEAD"))
     private void kunftig$beginAttack(Entity target, CallbackInfo ci) {
         // The client restarts its charge in PlayerControllerMP#attackEntity, after this.
-        kunftig$charge.beginAttack(AttackSpeeds.delay(kunftig$self()), !kunftig$self().worldObj.isRemote);
+        float health = target instanceof EntityLivingBase ? ((EntityLivingBase) target).getHealth() : 0.0F;
+        kunftig$charge.beginAttack(AttackSpeeds.delay(kunftig$self()), !kunftig$self().worldObj.isRemote, health);
     }
 
     @Inject(method = "attackTargetEntityWithCurrentItem", at = @At("RETURN"))
     private void kunftig$endAttack(Entity target, CallbackInfo ci) {
+        ModernHit.afterItemHit(kunftig$self(), target, kunftig$charge);
         kunftig$charge.endAttack();
+    }
+
+    /** The sword's sweep, the sounds and the hearts of 1.21.1 come with the hit. */
+    @Redirect(
+        method = "attackTargetEntityWithCurrentItem",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/entity/Entity;attackEntityFrom(Lnet/minecraft/util/DamageSource;F)Z"))
+    private boolean kunftig$modernHit(Entity target, DamageSource source, float damage) {
+        return ModernHit.hit(kunftig$self(), target, source, damage);
     }
 
     @Inject(

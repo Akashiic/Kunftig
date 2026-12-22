@@ -117,7 +117,8 @@ for casts at far targets such as AkashicFishing's boss. See [docs/API.md](docs/A
 ## Feature 12: attack indicator (client + server)
 
 1.9+'s attack recharge bar, at the crosshair or beside the hotbar, with its option in the video settings, and the rule
-it shows: hitting before it is full does less damage (`combat.attackCooldown`, on by default on the server). Details
+it shows: hitting before it is full does less damage (`combat.attackCooldown`, on by default on the server). With it come 1.21.1's
+sword sweep, attack sounds, damage hearts and weapon damage, each with its own key. Details
 (Portuguese): [docs/combat/README.md](docs/combat/README.md).
 
 ## Repository layout

@@ -22,10 +22,13 @@ public final class AttackCharge {
     private static final class Attack {
 
         final float scale;
+        final float health;
         boolean byItem;
+        boolean itemHit;
 
-        Attack(float scale) {
+        Attack(float scale, float health) {
             this.scale = scale;
+            this.health = health;
         }
     }
 
@@ -101,14 +104,18 @@ public final class AttackCharge {
         beforeSwing = before;
     }
 
-    /** An attack begins; until {@link #endAttack} it has the strength of this moment. */
     public void beginAttack(float delay, boolean restart) {
+        beginAttack(delay, restart, 0.0F);
+    }
+
+    /** An attack begins on a target of this health; until {@link #endAttack} it has the strength of this moment. */
+    public void beginAttack(float delay, boolean restart, float health) {
         float scale = 1.0F; // a machine's fake player, which never ticks, has no charge to wait for
         if (ticked) {
             int charge = beforeSwing != NONE && ticks <= SWING_WINDOW ? beforeSwing + ticks : ticks;
             scale = scale(charge, 0.5F, delay);
         }
-        attacks.push(new Attack(scale));
+        attacks.push(new Attack(scale, health));
         if (restart) {
             reset();
         }
@@ -130,6 +137,25 @@ public final class AttackCharge {
         if (attack != null) {
             attack.byItem = on;
         }
+    }
+
+    /** The item's own damage reached something. */
+    public void itemHit() {
+        Attack attack = attacks.peek();
+        if (attack != null) {
+            attack.itemHit = true;
+        }
+    }
+
+    public boolean hasItemHit() {
+        Attack attack = attacks.peek();
+        return attack != null && attack.itemHit;
+    }
+
+    /** The target's health when the attack under way began. */
+    public float healthBefore() {
+        Attack attack = attacks.peek();
+        return attack == null ? 0.0F : attack.health;
     }
 
     public boolean isItemAttacking() {

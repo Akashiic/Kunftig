@@ -46,10 +46,14 @@ of both projects (open PRs, merge order, what is still to be checked on the real
   `ItemRendererChargeMixin`). `combat/AttackCharge` is the pure counter (a field of every `EntityPlayer`), `combat/AttackSpeeds` the
   attack speed, computed and never registered as an attribute (1.7.10's client throws on a synced attribute it does not
   know), `client/combat` the drawing and the option. `combat.attackCooldown` (server, **on by default**, Gabriel's choice)
-  scales the damage of an early hit. To be checked on Crucible and with TEOF's mods.
+  scales the damage of an early hit. The rest of 1.21.1's hit (Gabriel asked for all of it): `combat/ModernHit` (sweep,
+  sounds, hearts), `combat/WeaponDamage` (the game's own weapons only), `client/combat/WeaponTooltip`, over
+  `kunftig:combat` (`CombatWire`). Each has its key in the config. To be checked on Crucible and with TEOF's mods.
 * **`@ModifyVariable` by ordinal does nothing in the shipped game** (it has no local variable table) though it works in
   `runClient`: use redirects, and check mixins with `runObfClient` (its game directory is `run/client`; copy the jars of
   `run/obfuscated/mods` into `run/client/mods`).
+* **Never ship `assets/minecraft/sounds.json`**: the game's default pack looks in the class path first, so a mod's file
+  hides vanilla's and every sound of the game goes silent. Sounds are declared in `assets/kunftig/sounds.json`.
 * **Wire protocols** are raw plugin messages:
   * `kunftig:holo`, `kunftig:rod`, `kunftig:display`, `kunftig:flight`, and Overkill's `kunftig:input`, `kunftig:hud`,
     `kunftig:camera`, `kunftig:blade`, `kunftig:effect` and `kunftig:pose`;
