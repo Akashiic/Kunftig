@@ -12,6 +12,9 @@
     "combat.NetHandlerPlayServerChargeMixin",
     "fishing.EntityFireAccessor",
     "fishing.EntityFishHookMixin",
+    "names.NetHandlerPlayServerNamesMixin",
+    "names.S3EPacketTeamsAccessor",
+    "names.S3EPacketTeamsMixin",
     "suggest.NetHandlerPlayServerSuggestMixin"
   ],
   "client": [
@@ -19,6 +22,10 @@
     "combat.MinecraftChargeMixin",
     "combat.NetHandlerPlayClientChargeMixin",
     "combat.PlayerControllerMPChargeMixin",
+    "nametag.EntityPlayerNickMixin",
+    "nametag.FontRendererHexMixin",
+    "nametag.HodgepodgeHexMixin",
+    "nametag.NecroTempusTabMixin",
     "nametag.NetHandlerPlayClientMixin",
     "nametag.RendererLivingEntityVisibilityMixin",
     "nametag.ScorePlayerTeamMixin",

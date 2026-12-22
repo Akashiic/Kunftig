@@ -21,6 +21,10 @@ public final class KnpCodec {
     private static final int FIELD_VISIBILITY = 1 << 3;
     private static final int KNOWN_FIELDS = FIELD_PREFIX | FIELD_SUFFIX | FIELD_NAME_STYLE | FIELD_VISIBILITY;
 
+    private static final int FIELD_NICK = 1;
+    private static final int FIELD_TAB_NAME = 1 << 1;
+    private static final int FIELD_ENTRY = 1 << 2;
+
     private KnpCodec() {}
 
     // ---------------------------------------------------------------- serverbound
@@ -75,10 +79,41 @@ public final class KnpCodec {
         } else if (message instanceof KnpMessage.TeamStyleRemove) {
             w.writeVarInt(KnpProtocol.CB_TEAM_STYLE_REMOVE)
                 .writeString(((KnpMessage.TeamStyleRemove) message).team, KnpProtocol.MAX_TEAM_NAME);
+        } else if (message instanceof KnpMessage.PlayerName) {
+            writePlayerName(w, (KnpMessage.PlayerName) message);
         } else {
             throw new IllegalArgumentException("Unknown clientbound message " + message);
         }
         return finish(w);
+    }
+
+    private static void writePlayerName(KnpWriter w, KnpMessage.PlayerName name) {
+        int fields = (name.nickJson != null ? FIELD_NICK : 0) | (name.tabJson != null ? FIELD_TAB_NAME : 0)
+            | (name.entry != null ? FIELD_ENTRY : 0);
+        w.writeVarInt(KnpProtocol.CB_PLAYER_NAME)
+            .writeString(name.player, KnpProtocol.MAX_PLAYER_NAME)
+            .writeVarInt(fields);
+        if (name.nickJson != null) {
+            w.writeString(name.nickJson, KnpProtocol.MAX_COMPONENT_JSON);
+        }
+        if (name.tabJson != null) {
+            w.writeString(name.tabJson, KnpProtocol.MAX_COMPONENT_JSON);
+        }
+        if (name.entry != null) {
+            w.writeString(name.entry, KnpProtocol.MAX_PLAYER_NAME);
+        }
+    }
+
+    private static KnpMessage.PlayerName readPlayerName(KnpReader r) throws KnpDecodeException {
+        String player = r.readString(KnpProtocol.MAX_PLAYER_NAME);
+        int fields = r.readVarInt();
+        if ((fields & ~(FIELD_NICK | FIELD_TAB_NAME | FIELD_ENTRY)) != 0) {
+            throw new KnpDecodeException("Unknown player name fields " + Integer.toBinaryString(fields));
+        }
+        return new KnpMessage.PlayerName(player,
+            (fields & FIELD_NICK) != 0 ? r.readString(KnpProtocol.MAX_COMPONENT_JSON) : null,
+            (fields & FIELD_TAB_NAME) != 0 ? r.readString(KnpProtocol.MAX_COMPONENT_JSON) : null,
+            (fields & FIELD_ENTRY) != 0 ? r.readString(KnpProtocol.MAX_PLAYER_NAME) : null);
     }
 
     private static void writeTeamStyle(KnpWriter w, KnpMessage.TeamStyle style) {
@@ -132,6 +167,9 @@ public final class KnpCodec {
                 break;
             case KnpProtocol.CB_TEAM_STYLE_REMOVE:
                 message = new KnpMessage.TeamStyleRemove(r.readString(KnpProtocol.MAX_TEAM_NAME));
+                break;
+            case KnpProtocol.CB_PLAYER_NAME:
+                message = readPlayerName(r);
                 break;
             default:
                 return null;

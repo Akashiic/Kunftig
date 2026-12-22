@@ -86,7 +86,10 @@ public final class LegacyRenderer {
         boolean decorationRemoved = (decorations & ~targetDecorations) != 0;
         // A short legacy color code ends every decoration on every renderer (vanilla, and Angelica's COLOR code);
         // only the default color and §x (configurable in Angelica) need an explicit §r to turn decorations off.
-        boolean shortColor = targetColor != null && targetColor.length() == 2;
+        // Bold is the exception: 1.7.10's getStringWidth only forgets it on §r, so without one the text would be measured
+        // too wide (a name off center in its background).
+        boolean boldRemoved = (decorations & ~targetDecorations & TextDecoration.BOLD.bit()) != 0;
+        boolean shortColor = targetColor != null && targetColor.length() == 2 && !boldRemoved;
         if (unknown || (targetColor == null && (color != null || decorationRemoved))
             || (decorationRemoved && !shortColor)) {
             out.append(LegacyText.SECTION).append('r');

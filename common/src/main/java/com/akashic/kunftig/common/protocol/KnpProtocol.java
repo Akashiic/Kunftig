@@ -24,6 +24,8 @@ public final class KnpProtocol {
     /** Per-field limit for serialized JSON components. */
     public static final int MAX_COMPONENT_JSON = 8192;
     public static final int MAX_VERSION_STRING = 64;
+    /** Player names and tab list entries (16 in vanilla; an entry can be a longer Bukkit list name). */
+    public static final int MAX_PLAYER_NAME = 64;
 
     // Serverbound (client -> server) packet ids.
     public static final int SB_HELLO = 0x00;
@@ -34,6 +36,8 @@ public final class KnpProtocol {
     public static final int CB_RESET = 0x02;
     public static final int CB_TEAM_STYLE = 0x03;
     public static final int CB_TEAM_STYLE_REMOVE = 0x04;
+    /** Added with API 17; a client that does not know it ignores it. */
+    public static final int CB_PLAYER_NAME = 0x05;
 
     /** Client capability: renders {@code §x} 24-bit colors (otherwise colors are reduced to 16). */
     public static final int CAP_RGB = 1;

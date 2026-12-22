@@ -8,15 +8,16 @@ cliente), e **`kunftig-api`**, só para compilar plugins. O jar da API não é u
 
 > English version: [README.md](README.md).
 
-## Recurso 1: motor de nametags modernas no cliente (experimental)
-
-> Experimental: só o lado cliente. O plugin de servidor que existia (Kunftig-Bukkit) foi removido, porque a rede já
-> usa o TAB; falta decidir como o servidor alimenta o motor (veja abaixo).
+## Recurso 1: nomes longos e com cor hex na tab e na nametag (servidor + cliente)
 
 O cliente 1.7.10 com o Kunftig aceita prefixos, sufixos e nomes de time **sem limite de tamanho**, com **cores RGB** e
 **degradês**, na tab e acima da cabeça, sem texto quebrado: o comportamento dos times do 1.13+/1.16+. Ele recebe esses
 estilos pelo canal `kunftig:nametag` ([protocolo](docs/nametags/PROTOCOL.md)), sobrescreve os dados do time e não o
-desenho de cada tela, então funciona com **NecroTempus** (tab) e **Angelica** (RGB detectado automaticamente).
+desenho de cada tela, então funciona com **NecroTempus** (tab e glyphs) e **Angelica** (RGB detectado automaticamente).
+
+Com o mesmo jar no servidor, os prefixos e sufixos inteiros vêm do plugin TAB ou de qualquer time do scoreboard, os nicks
+do `/nick` do Essentials, e tudo isso também de plugins com `KunftigNames` ([docs/API.md](docs/API.md), seção 25). Quem
+não tem o Kunftig no cliente recebe os 16 caracteres do vanilla e continua conectado.
 
 Estudo completo (problema, fatos verificados, alternativas, desenho, testes): [docs/nametags/ESTUDO.md](docs/nametags/ESTUDO.md).
 Protocolo: [docs/nametags/PROTOCOL.md](docs/nametags/PROTOCOL.md).
@@ -144,7 +145,8 @@ reportar: [docs/upstream/playercontainerfix-early-bukkit-load.md](docs/upstream/
 
 ## Kill-switches do cliente
 
-`-Dkunftig.nametag.disable=true`, `-Dkunftig.nametag.visibility.disable=true`, `-Dkunftig.particles.disable=true`,
+`-Dkunftig.nametag.disable=true`, `-Dkunftig.nametag.visibility.disable=true`, `-Dkunftig.names.disable=true`
+(nomes longos, no servidor), `-Dkunftig.particles.disable=true`,
 `-Dkunftig.itemModels.disable=true`, `-Dkunftig.rodModels.disable=true` (varas 3D), `-Dkunftig.input.disable=true`
 (teclas Kunftig), `-Dkunftig.screen.disable=true` (HUD e trava de câmera); configuração em `config/kunftig.cfg` (`colorMode=AUTO|RGB|LEGACY`).
 `/kunftigclient` (no cliente) diz se o protocolo de nametags está ativo no servidor; `/kunftigclient rods` mostra o

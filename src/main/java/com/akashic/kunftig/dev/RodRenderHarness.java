@@ -96,6 +96,13 @@ public final class RodRenderHarness {
                 AttackHarness.install();
                 return;
             }
+            if (mode[0].equals("names")) {
+                NameHarness.install(
+                    mode.length > 2 ? mode[1] : null,
+                    mode.length > 2 ? Integer.parseInt(mode[2]) : 0,
+                    mode.length > 3 ? Integer.parseInt(mode[3]) : 0);
+                return;
+            }
             if (mode[0].equals("chat")) {
                 String[] lines = trigger.split("\r?\n");
                 mode = lines[0].trim()

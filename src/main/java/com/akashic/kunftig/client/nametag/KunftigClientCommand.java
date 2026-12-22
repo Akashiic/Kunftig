@@ -54,6 +54,8 @@ public final class KunftigClientCommand extends CommandBase {
             new ChatComponentText(
                 EnumChatFormatting.GRAY + "Team styles: "
                     + NametagClient.styleCount()
+                    + " | names: "
+                    + NametagClient.nameCount()
                     + " | color mode: "
                     + RgbSupport.current()));
         sender
