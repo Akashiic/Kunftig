@@ -56,9 +56,11 @@ public final class AttackHarness {
         after(40, () -> onServer = this::spawnCow);
         after(20, () -> hold(new ItemStack(Items.iron_sword)));
         after(30, () -> shot("mira-cheia"));
+        after(1, () -> hand("carga cheia", 1.0F, 1.0F));
         hit(4, "espada cheia", 7.0F, 1.0F);
-        after(5, () -> shot("mira-espada-carregando"));
-        hit(4, "espada, 9 ticks", 7.0F, 9.5F / 12.5F);
+        after(5, () -> hand("espada, 5 ticks", 0.05F, 0.25F));
+        after(1, () -> shot("mira-espada-carregando"));
+        hit(3, "espada, 9 ticks", 7.0F, 9.5F / 12.5F);
         hit(3, "espada, clique seguido", 7.0F, 3.5F / 12.5F);
         after(20, () -> hold(new ItemStack(Items.diamond_axe)));
         after(8, () -> shot("mira-machado-trocado"));
@@ -208,6 +210,17 @@ public final class AttackHarness {
             onServer = null;
             task.run();
         }
+    }
+
+    private void hand(String name, float min, float max) {
+        float height = cpw.mods.fml.relauncher.ReflectionHelper.getPrivateValue(
+            net.minecraft.client.renderer.ItemRenderer.class,
+            Minecraft.getMinecraft().entityRenderer.itemRenderer,
+            "equippedProgress",
+            "field_78454_c");
+        boolean good = height >= min && height <= max;
+        failures += good ? 0 : 1;
+        Kunftig.LOG.info("ATTACK HARNESS: {} hand, {}: {}", good ? "ok" : "WRONG", name, height);
     }
 
     private Runnable pending;

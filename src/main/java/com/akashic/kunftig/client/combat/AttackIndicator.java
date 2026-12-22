@@ -5,6 +5,7 @@ import net.minecraft.client.entity.EntityClientPlayerMP;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.util.MathHelper;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent.ElementType;
@@ -63,6 +64,14 @@ public final class AttackIndicator {
         }
     }
 
+    /** The next tick's height of the hand (0 to 1): it follows the cube of the charge, at most 0.4 a tick. */
+    public static float handHeight(float height) {
+        EntityClientPlayerMP player = Minecraft.getMinecraft().thePlayer;
+        AttackCharge charge = player == null ? null : AttackCharge.of(player);
+        float scale = charge == null ? 1.0F : charge.scale(1.0F, INSTANCE.delay);
+        return height + MathHelper.clamp_float(scale * scale * scale - height, -0.4F, 0.4F);
+    }
+
     @SubscribeEvent
     public void onOverlay(RenderGameOverlayEvent.Post event) {
         boolean crosshair = event.type == ElementType.CROSSHAIRS
@@ -87,7 +96,8 @@ public final class AttackIndicator {
     }
 
     private void drawAtCrosshair(Minecraft mc, float scale, int width, int height) {
-        if (mc.gameSettings.thirdPersonView != 0) {
+        // With F3 open 1.21.1 draws the axes there instead, and no indicator.
+        if (mc.gameSettings.thirdPersonView != 0 || mc.gameSettings.showDebugInfo) {
             return;
         }
         boolean ready = scale >= 1.0F && delay > MIN_DELAY

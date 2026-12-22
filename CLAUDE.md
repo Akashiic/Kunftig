@@ -42,7 +42,8 @@ of both projects (open PRs, merge order, what is still to be checked on the real
   components, entity attachments (`EntityAttachments.Events` is registered in `Kunftig#preInit`) and the modern
   `Mth`/`Vec3`/`BlockPos`. Guide in `docs/modern/API.md`; first consumer is the Relics backport (Akashiic/relics).
 * **Attack charge** (1.9+'s cooldown and its indicator, no `kunftig-api` part; `docs/combat/README.md`): the reference is
-  Minecraft 26.4.1. `combat/AttackCharge` is the pure counter (a field of every `EntityPlayer`), `combat/AttackSpeeds` the
+  Minecraft 26.4.1, and 1.21.1 where they differ (Gabriel compares with 1.21.1: there the hand sinks after each hit,
+  `ItemRendererChargeMixin`). `combat/AttackCharge` is the pure counter (a field of every `EntityPlayer`), `combat/AttackSpeeds` the
   attack speed, computed and never registered as an attribute (1.7.10's client throws on a synced attribute it does not
   know), `client/combat` the drawing and the option. `combat.attackCooldown` (server, **on by default**, Gabriel's choice)
   scales the damage of an early hit. To be checked on Crucible and with TEOF's mods.

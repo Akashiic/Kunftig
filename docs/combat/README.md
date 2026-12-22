@@ -2,7 +2,7 @@
 
 A barra de recarga do Minecraft atual, na mira ou ao lado da hotbar, e a regra de combate que ela mostra. A referência
 é o código do **26.4.1** (`Hud`, `Player`, `Minecraft`, `MultiPlayerGameMode`, `ServerGamePacketListenerImpl`), lido no
-jar oficial.
+jar oficial, comparado com o do **1.21.1**, que o servidor segue onde os dois diferem (a mão, abaixo).
 
 ![No cliente de desenvolvimento](indicador.png)
 
@@ -15,6 +15,15 @@ jar oficial.
   OptiFine trocam essa tela pela deles; com um deles, o botão fica na tela de Opções.
 * As imagens são as do jogo atual, nos mesmos caminhos (`minecraft:textures/gui/sprites/hud/`): um pacote de texturas
   recente que as troque funciona aqui.
+
+* **Com o F3 aberto** a barra da mira não aparece, como no 1.21.1.
+
+## A mão
+
+Depois de um golpe a arma desce e volta a subir junto com a carga (o cubo dela, no máximo 0,4 por tick). É assim no
+1.21.1; nas versões mais novas a mão só desce ao trocar de item. Vale só para a mão principal.
+
+![Carga cheia e 5 ticks depois do golpe](mao.png)
 
 ## O que liga a barra
 
@@ -55,8 +64,8 @@ Desligada, o combate é o do 1.7.10 e a barra continua, só visual. O mesmo num 
 
 ## O que não veio
 
-O golpe em área das espadas, os sons de ataque, a mão que desce enquanto recarrega e a linha "Velocidade de Ataque" em
-toda arma. Os danos das armas também seguem os do 1.7.10 (espada de ferro 7, não 6).
+O golpe em área das espadas, os sons de ataque, os corações de dano e a linha "Velocidade de Ataque" em toda arma. Os
+danos das armas também seguem os do 1.7.10 (espada de ferro 7, não 6; machado de ferro 6, não 9).
 
 Numa janela de largura par, a mira do 1.7.10 fica um pixel de interface à direita e abaixo da do jogo atual; a barra fica
 no lugar exato do original.
