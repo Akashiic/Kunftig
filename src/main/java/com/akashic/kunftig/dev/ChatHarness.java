@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.GuiSleepMP;
 import net.minecraft.client.gui.ScreenChatOptions;
 import net.minecraft.client.multiplayer.GuiConnecting;
 import net.minecraft.command.CommandBase;
@@ -21,6 +22,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
 import com.akashic.kunftig.Kunftig;
+import com.akashic.kunftig.client.suggest.SuggestingScreen;
 import com.akashic.kunftig.suggest.SuggestServer;
 
 import cpw.mods.fml.common.FMLCommonHandler;
@@ -90,6 +92,16 @@ public final class ChatHarness {
         });
         step("esc-fecha-o-chat", () -> {
             key(Keyboard.KEY_ESCAPE);
+            screen = null;
+        });
+        step("cama-esc", () -> {
+            show(new GuiSleepMP());
+            for (char c : "/ga".toCharArray()) {
+                type(c, 0);
+            }
+            key(Keyboard.KEY_ESCAPE);
+            boolean open = ((SuggestingScreen) screen).kunftig$suggestionKey(Keyboard.KEY_ESCAPE);
+            Kunftig.LOG.info("CHAT HARNESS: in bed, Esc {} the list", open ? "DID NOT CLOSE" : "closed");
             screen = null;
         });
         step("opcoes", () -> show(new ScreenChatOptions(null, Minecraft.getMinecraft().gameSettings)));

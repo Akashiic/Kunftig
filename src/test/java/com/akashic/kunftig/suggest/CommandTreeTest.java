@@ -18,6 +18,7 @@ class CommandTreeTest {
         assertEquals("<player> [<amount...>]", CommandTree.path("p", "/pay <player> [<amount>]")); // an alias
         assertEquals("<the_player...>", CommandTree.path("pay", "pay <the player>"));
         assertEquals("<message...>", CommandTree.path("say", "/say <message ...>"));
+        assertEquals("<x> <y> <x2> <y2...>", CommandTree.path("fill", "/fill <x> <y> <x> <y>"));
         for (String odd : new String[] { null, "", "/forge", "/forge <tps|track> or help", "/tp [a] <b>", "Does it",
             "/x a <b>", "/x <a> b", "/x <a>\n/x <b> c" }) {
             assertEquals("[<args...>]", CommandTree.path("x", odd), String.valueOf(odd));

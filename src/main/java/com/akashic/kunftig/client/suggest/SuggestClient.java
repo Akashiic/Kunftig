@@ -59,9 +59,12 @@ public final class SuggestClient {
 
     public static final SuggestClient INSTANCE = new SuggestClient();
 
-    /** Spigot adds 10 for each Tab packet, takes 1 per tick and kicks above 500. */
+    /**
+     * Spigot adds 10 for each Tab packet and takes 1 per tick, in the same counter as the chat: sending a message or a
+     * command adds 20 and kicks above 200. What is left is for the messages, and for a server slower than 20 ticks.
+     */
     private static final int SPAM_PER_REQUEST = 10;
-    private static final int SPAM_LIMIT = 400;
+    private static final int SPAM_LIMIT = 100;
     /** Ticks after which a Tab packet is taken as never answered. */
     private static final int TIMEOUT = 200;
     /** Without Kunftig on the server, its commands are asked again when the chat opens after this long. */

@@ -125,7 +125,8 @@ public final class SuggestServer {
                 }
             }
         } catch (RuntimeException | LinkageError e) { // a mod's or a plugin's completer
-            Kunftig.LOG.error("Kunftig: could not complete \"{}\" for {}", text, player.getCommandSenderName(), e);
+            // without the text: it is the client's, and 1.7.10's log4j expands what it finds in one
+            Kunftig.LOG.error("Kunftig: a command failed to complete for {}", player.getCommandSenderName(), e);
         }
         return out;
     }

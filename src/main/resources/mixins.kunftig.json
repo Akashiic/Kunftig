@@ -40,6 +40,7 @@
     "posture.ModelBipedPostureMixin",
     "posture.RenderPlayerPostureMixin",
     "suggest.GuiChatSuggestMixin",
+    "suggest.GuiSleepSuggestMixin",
     "suggest.GuiTextFieldSuggestMixin",
     "suggest.NetHandlerPlayClientSuggestMixin"
   ],

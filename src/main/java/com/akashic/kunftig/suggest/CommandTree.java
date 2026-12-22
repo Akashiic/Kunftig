@@ -130,7 +130,11 @@ public final class CommandTree {
             if (arg.isEmpty() || !opt && !optional.isEmpty() && optional.get(optional.size() - 1)) {
                 return ANY; // "[target] <destination>": the order depends on how many there are
             }
-            names.add(arg);
+            String unique = arg;
+            for (int n = 2; names.contains(unique); n++) {
+                unique = arg + n; // Brigadier keeps one argument of each name
+            }
+            names.add(unique);
             optional.add(opt);
         }
         if (names.isEmpty() || !text.substring(end)

@@ -12,10 +12,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.akashic.kunftig.client.suggest.ChatSuggestionScreen;
+import com.akashic.kunftig.client.suggest.SuggestingScreen;
 
 /** The chat's suggestions of recent Minecraft: they see each key and click first and are drawn over the screen. */
 @Mixin(GuiChat.class)
-public abstract class GuiChatSuggestMixin extends GuiScreen {
+public abstract class GuiChatSuggestMixin extends GuiScreen implements SuggestingScreen {
 
     @Shadow
     protected GuiTextField inputField;
@@ -34,9 +35,14 @@ public abstract class GuiChatSuggestMixin extends GuiScreen {
         kunftig$suggestions = new ChatSuggestionScreen(this, inputField, fontRendererObj);
     }
 
+    @Override
+    public boolean kunftig$suggestionKey(int key) {
+        return kunftig$suggestions != null && kunftig$suggestions.key(key);
+    }
+
     @Inject(method = "keyTyped", at = @At("HEAD"), cancellable = true)
     private void kunftig$key(char typed, int key, CallbackInfo ci) {
-        if (kunftig$suggestions != null && kunftig$suggestions.key(key)) {
+        if (kunftig$suggestionKey(key)) {
             ci.cancel();
         }
     }

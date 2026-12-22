@@ -42,7 +42,11 @@ O 1.13+ recebe do servidor a árvore de comandos. O 1.7.10 não tem isso, então
 * As respostas vêm de `MinecraftServer#getPossibleCompletions`, o mesmo método do Tab: permissões, `TabCompleter` e
   `PlayerChatTabCompleteEvent` valem.
 * O Tab do vanilla não tem número de pedido (as respostas são casadas pela ordem) e o Spigot expulsa quem manda
-  demais (10 por pacote, limite 500): o cliente para em 400 e espera.
+  demais, num contador que é o mesmo do chat (10 por Tab, 20 por mensagem, limite 200 ao enviar uma): o cliente para
+  em 100 e espera.
+* Com o Kunftig no servidor, o pedido não passa pelo pacote de Tab: um plugin que esconde comandos interceptando esse
+  pacote (ProtocolLib) não vê o canal. Permissões e o `commands.tab-complete` do `spigot.yml` continuam valendo; com
+  ele em `false`, os comandos de plugins ficam fora da lista e aparecem em vermelho, mas funcionam.
 
 ## Diferenças que ficaram
 
