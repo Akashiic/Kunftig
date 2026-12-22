@@ -6,6 +6,7 @@ import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -83,19 +84,23 @@ public final class RodRenderHarness {
     public static void install() {
         // "server <host> <port>" in the trigger file: the server mode (RodServerHarness)
         try {
-            String[] mode = new String(
+            String trigger = new String(
                 Files.readAllBytes(new File(Minecraft.getMinecraft().mcDataDir, "kunftig-rod-harness").toPath()),
-                StandardCharsets.UTF_8).trim()
-                    .split("\\s+");
+                StandardCharsets.UTF_8).trim();
+            String[] mode = trigger.split("\\s+");
             if (mode.length == 1 && mode[0].equals("perf")) {
                 RodPerfHarness.install();
                 return;
             }
             if (mode[0].equals("chat")) {
+                String[] lines = trigger.split("\r?\n");
+                mode = lines[0].trim()
+                    .split("\\s+");
                 ChatHarness.install(
                     mode.length == 2 && mode[1].equals("vanilla"),
                     mode.length == 3 ? mode[1] : null,
-                    mode.length == 3 ? Integer.parseInt(mode[2]) : 0);
+                    mode.length == 3 ? Integer.parseInt(mode[2]) : 0,
+                    Arrays.copyOfRange(lines, 1, lines.length));
                 return;
             }
             if (mode[0].equals("navio")) {

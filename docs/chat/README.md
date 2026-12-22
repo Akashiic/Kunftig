@@ -63,7 +63,14 @@ jogo fica em `config/kunftig.cfg`, `chat.autoSuggestions`.
 
 * Testes: `ChatSuggestionsTest`, `CommandTreeTest`, `SuggestWireTest`.
 * No cliente de desenvolvimento, mundo local: `chat` (com o canal) e `chat vanilla` (sem ele) no arquivo
-  `kunftig-rod-harness`; `chat <host> <porta>` faz o mesmo num servidor.
-* **A verificar:** no Crucible com plugins, atrás do Velocity, e no cliente do TEOF com os outros mods (algum pode
-  trocar a tela de chat). O NecroTempus 2.2.0 também mexe nela, mas só traduz os códigos de cor depois de cada tecla
-  (lido no bytecode; não deve atrapalhar).
+  `kunftig-rod-harness`; `chat <host> <porta>` faz o mesmo num servidor, e as linhas seguintes do arquivo, se houver,
+  são os textos a digitar (`<tab>` no fim aperta Tab). Com o lwjgl3ify essa digitação simulada não chega ao campo: ele
+  só aceita o texto do teclado de verdade.
+* **No servidor do TEOF** (cópia do backup de 22/12/2026, Crucible 1.7.10-staging-67b53034, 64 plugins, sem BungeeGuard,
+  DiscordSRV e CastleOfStone), com um cliente de produção com os mods desse servidor e um teclado virtual: a lista, o
+  fantasma, as cores e o uso de comandos do LuckPerms, Essentials, WorldEdit e WorldGuard, sem op e com op; Tab, setas,
+  Esc, histórico e o envio de um comando completado.
+  Também sem o canal no servidor (`-Dkunftig.suggestions.disable=true`): o Tab do vanilla responde, e digitar rápido sem
+  op e mandar um comando em seguida não expulsou o jogador.
+* **A verificar:** atrás do Velocity, e no cliente do modpack distribuído (o do teste tinha os mods do servidor, sem os
+  que são só de cliente).

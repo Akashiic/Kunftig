@@ -10,7 +10,7 @@ import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiSleepMP;
 import net.minecraft.client.gui.ScreenChatOptions;
-import net.minecraft.client.multiplayer.GuiConnecting;
+import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.server.MinecraftServer;
@@ -25,15 +25,18 @@ import com.akashic.kunftig.Kunftig;
 import com.akashic.kunftig.client.suggest.SuggestingScreen;
 import com.akashic.kunftig.suggest.SuggestServer;
 
+import cpw.mods.fml.client.FMLClientHandler;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
+import cpw.mods.fml.relauncher.ReflectionHelper;
 
 /**
  * Development-only visual check of the chat suggestions (never in the release jar): {@code chat} in the file
  * {@code kunftig-rod-harness} types in the chat of a flat world and saves {@code screenshots/chat-*.png}, then quits.
  * {@code chat vanilla}: the server does not answer on Kunftig's channel, so the client completes with vanilla's Tab.
- * {@code chat <host> <port>}: on that server instead of a new world.
+ * {@code chat <host> <port>}: on that server instead of a new world; each further line of the file is then typed, in
+ * place of the usual steps ({@code <tab>} at its end presses Tab).
  */
 public final class ChatHarness {
 
@@ -50,12 +53,28 @@ public final class ChatHarness {
     private int index = -1;
     private int ticks;
     private boolean shot;
+    /** Ticks until a Tab that waits for the server's answer. */
+    private int tabIn;
     private GuiScreen screen;
 
-    private ChatHarness(boolean vanilla, String host, int port) {
+    private ChatHarness(boolean vanilla, String host, int port, String[] texts) {
         this.vanilla = vanilla;
         this.host = host;
         this.port = port;
+        for (String text : texts) {
+            boolean tab = text.endsWith("<tab>");
+            String typed = tab ? text.substring(0, text.length() - 5) : text;
+            step(typed.replaceAll("[^A-Za-z0-9]+", "_") + (tab ? "-tab" : ""), () -> retype(typed));
+            if (tab) {
+                actions.set(actions.size() - 1, () -> {
+                    retype(typed);
+                    tabIn = WAIT;
+                });
+            }
+        }
+        if (texts.length > 0) {
+            return;
+        }
         step("aberto-com-barra", () -> open("/"));
         step("tab-abre", () -> key(Keyboard.KEY_TAB));
         step("filtro", () -> retype("/ga"));
@@ -107,10 +126,10 @@ public final class ChatHarness {
         step("opcoes", () -> show(new ScreenChatOptions(null, Minecraft.getMinecraft().gameSettings)));
     }
 
-    static void install(boolean vanilla, String host, int port) {
+    static void install(boolean vanilla, String host, int port, String[] texts) {
         FMLCommonHandler.instance()
             .bus()
-            .register(new ChatHarness(vanilla, host, port));
+            .register(new ChatHarness(vanilla, host, port, texts));
         Kunftig.LOG.warn("Kunftig DEV CHAT HARNESS enabled: this client will take screenshots and quit");
     }
 
@@ -142,8 +161,8 @@ public final class ChatHarness {
 
     private void type(char c, int key) {
         try {
-            Method m = GuiChat.class.getDeclaredMethod("keyTyped", char.class, int.class);
-            m.setAccessible(true);
+            Method m = ReflectionHelper
+                .findMethod(GuiScreen.class, null, new String[] { "keyTyped", "func_73869_a" }, char.class, int.class);
             m.invoke(screen, c, key);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
@@ -191,7 +210,11 @@ public final class ChatHarness {
                     .unregister(SuggestServer.INSTANCE);
             }
             if (host != null) {
-                mc.displayGuiScreen(new GuiConnecting(new GuiMainMenu(), mc, host, port));
+                // Forge's own way in: without it the handshake with a modded server fails
+                FMLClientHandler.instance()
+                    .setupServerList();
+                FMLClientHandler.instance()
+                    .connectToServer(new GuiMainMenu(), new ServerData("kunftig", host + ":" + port));
                 return;
             }
             mc.launchIntegratedServer(
@@ -201,6 +224,12 @@ public final class ChatHarness {
             return;
         }
         if (mc.thePlayer == null || mc.theWorld == null) {
+            return;
+        }
+        if (tabIn > 0) {
+            if (--tabIn == 0) {
+                key(Keyboard.KEY_TAB);
+            }
             return;
         }
         ticks++;

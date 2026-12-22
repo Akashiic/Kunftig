@@ -45,8 +45,10 @@ of both projects (open PRs, merge order, what is still to be checked on the real
   of Minecraft 26.4.1 (since 26.1 the client jar is not obfuscated: decompile it and compare). `suggest/ChatSuggestions`
   is the pure behavior, `client/suggest` the drawing and the network, `suggest/SuggestServer` the server, with or without
   Bukkit. Commands become a real Brigadier tree (`suggest/CommandTree`); Brigadier is embedded and relocated in
-  `build.gradle.kts`. Seen in the dev client (harness `chat`, `chat vanilla`); on Crucible, behind Velocity and with
-  TEOF's mods it is to be checked.
+  `build.gradle.kts`. Seen in the dev client (harness `chat`, `chat vanilla`) and on a
+  copy of TEOF's server with its plugins, from a client with the server's mods; behind Velocity and on the players'
+  modpack it is to be checked. lwjgl3ify takes typed text only from the real keyboard: a simulated `keyTyped` does
+  nothing there (use `xdotool`).
 * **Wire protocols** are raw plugin messages:
   * `kunftig:holo`, `kunftig:rod`, `kunftig:display`, `kunftig:flight`, and Overkill's `kunftig:input`, `kunftig:hud`,
     `kunftig:camera`, `kunftig:blade`, `kunftig:effect` and `kunftig:pose`, and `kunftig:suggest` (the client speaks
