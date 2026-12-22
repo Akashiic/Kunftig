@@ -52,6 +52,11 @@ public final class Kunftig {
                 .bus()
                 .register(com.akashic.kunftig.combat.ChargeRule.INSTANCE);
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(com.akashic.kunftig.combat.ChargeRule.INSTANCE);
+            if (!com.akashic.kunftig.firstperson.SneakEyes.disabled()) {
+                cpw.mods.fml.common.FMLCommonHandler.instance()
+                    .bus()
+                    .register(com.akashic.kunftig.firstperson.SneakEyes.INSTANCE);
+            }
             com.akashic.kunftig.combat.WeaponDamage.apply(KunftigConfig.modernWeaponDamage);
         }
         // Modern primitives for mods: entity attachments are created with players and copied on respawn.

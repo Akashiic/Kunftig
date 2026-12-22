@@ -7,6 +7,7 @@ import net.minecraft.network.play.server.S3FPacketCustomPayload;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 
 import com.akashic.kunftig.KunftigConfig;
+import com.akashic.kunftig.firstperson.SneakEyes;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent;
@@ -60,7 +61,8 @@ public final class ChargeRule {
         // Again, for a world of this computer opened after a server with other rules.
         WeaponDamage.apply(KunftigConfig.modernWeaponDamage);
         int rules = (KunftigConfig.attackCooldown ? CombatWire.RULE_CHARGE : 0)
-            | (KunftigConfig.modernWeaponDamage ? CombatWire.RULE_DAMAGE : 0);
+            | (KunftigConfig.modernWeaponDamage ? CombatWire.RULE_DAMAGE : 0)
+            | (KunftigConfig.sneakEyeHeight && !SneakEyes.disabled() ? CombatWire.RULE_SNEAK_EYES : 0);
         if (event.player instanceof EntityPlayerMP && ((EntityPlayerMP) event.player).playerNetServerHandler != null) {
             ((EntityPlayerMP) event.player).playerNetServerHandler
                 .sendPacket(new S3FPacketCustomPayload(CombatWire.CHANNEL, CombatWire.rules(rules)));

@@ -96,6 +96,10 @@ public final class RodRenderHarness {
                 AttackHarness.install();
                 return;
             }
+            if (mode[0].equals("mao")) {
+                HandHarness.install(mode.length > 1 && mode[1].equals("antes"));
+                return;
+            }
             if (mode[0].equals("names")) {
                 NameHarness.install(
                     mode.length > 2 ? mode[1] : null,
