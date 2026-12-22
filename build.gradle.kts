@@ -54,6 +54,7 @@ val checkLegacyBukkitApi by tasks.registering(JavaCompile::class) {
 }
 
 // The development test harness (com.akashic.kunftig.dev, -Dkunftig.devHarness=true) never ships.
-tasks.named<Jar>("shadowJar") {
+tasks.named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJar") {
     exclude("com/akashic/kunftig/dev/**")
+    relocate("com.mojang.brigadier", "com.akashic.kunftig.shadow.brigadier")
 }

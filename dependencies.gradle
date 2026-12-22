@@ -19,6 +19,10 @@ dependencies {
         }
     }
 
+    // Brigadier, Mojang's own command parser (MIT): the chat suggestions parse, color and explain commands with it, as
+    // 1.13+ does. Embedded under Kunftig's package (build.gradle.kts), so no other mod's copy can replace it.
+    shadowImplementation("com.mojang:brigadier:1.3.11")
+
     // Bukkit API for the implementation of kunftig-api on Thermos/Crucible. Compile-only: the hybrid server provides
     // Bukkit at runtime. The oldest public API (1.8.8); checkLegacyBukkitApi verifies the code against 1.7.10's.
     compileOnly("org.spigotmc:spigot-api:1.8.8-R0.1-SNAPSHOT") { transitive = false }

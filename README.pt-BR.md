@@ -91,6 +91,12 @@ Para portar mods do Minecraft atual sem reescrever a lógica: codecs NBT no form
 entidades como os *attachments* do NeoForge (`AttachmentType`) e o `Mth`, `Vec3` e `BlockPos` modernos, em
 `com.akashic.kunftig.modern`. Java 8, só Forge, sem protocolo de rede. Guia: [docs/modern/API.md](docs/modern/API.md).
 
+## Recurso 11: as sugestões do chat moderno (cliente + servidor)
+
+O autocomplete do 1.13+ no chat do 1.7.10: a lista que abre enquanto se digita um comando, o resto em cinza, Tab, setas
+e mouse, as cores dos argumentos, a linha de uso e os erros. Funciona em qualquer servidor; com o Kunftig nele, também
+mostra o uso dos comandos. Veja [docs/chat/README.md](docs/chat/README.md).
+
 ## Instalação
 
 | Onde | Jar | Requisitos |

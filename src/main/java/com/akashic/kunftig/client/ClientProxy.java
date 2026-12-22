@@ -117,6 +117,13 @@ public final class ClientProxy extends CommonProxy {
                 .register(com.akashic.kunftig.client.blade.BladeHud.INSTANCE);
             MinecraftForge.EVENT_BUS.register(com.akashic.kunftig.client.blade.BladeHud.INSTANCE);
         }
+        if (!com.akashic.kunftig.client.suggest.SuggestClient.disabled()) {
+            // The chat suggestions of 1.13+: their clock, and their option in the chat settings.
+            FMLCommonHandler.instance()
+                .bus()
+                .register(com.akashic.kunftig.client.suggest.SuggestClient.INSTANCE);
+            MinecraftForge.EVENT_BUS.register(com.akashic.kunftig.client.suggest.SuggestClient.INSTANCE);
+        }
         RgbSupport.refresh();
     }
 
