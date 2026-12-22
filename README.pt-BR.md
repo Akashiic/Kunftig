@@ -97,6 +97,13 @@ O autocomplete do 1.13+ no chat do 1.7.10: a lista que abre enquanto se digita u
 e mouse, as cores dos argumentos, a linha de uso e os erros. Funciona em qualquer servidor; com o Kunftig nele, também
 mostra o uso dos comandos. Veja [docs/chat/README.md](docs/chat/README.md).
 
+## Recurso 12: o indicador de ataque (cliente + servidor)
+
+A barra de recarga do golpe do 1.9+, na mira ou ao lado da hotbar, com a opção nas configurações de vídeo, e a regra que
+ela mostra: bater antes de encher tira menos dano (`combat.attackCooldown`, ligada por padrão no servidor). Vêm junto o golpe em
+área, os sons, os corações de dano e os danos das armas do 1.21.1, cada um com sua chave. Veja
+[docs/combat/README.md](docs/combat/README.md).
+
 ## Instalação
 
 | Onde | Jar | Requisitos |

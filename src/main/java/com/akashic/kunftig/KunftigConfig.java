@@ -3,7 +3,9 @@ package com.akashic.kunftig;
 import java.io.File;
 
 import net.minecraftforge.common.config.Configuration;
+import net.minecraftforge.common.config.Property;
 
+import com.akashic.kunftig.combat.IndicatorPosition;
 import com.akashic.kunftig.fishing.FishingProfile;
 
 /** {@code config/kunftig.cfg}. Plain Forge configuration: Kunftig has no library dependency. */
@@ -21,6 +23,13 @@ public final class KunftigConfig {
     public static boolean nametagEnabled = true;
     public static boolean nametagVisibility = true;
     public static ColorModeSetting nametagColorMode = ColorModeSetting.AUTO;
+
+    public static IndicatorPosition attackIndicator = IndicatorPosition.CROSSHAIR;
+    public static boolean attackCooldown = true;
+    public static boolean sweepAttack = true;
+    public static boolean attackEffects = true;
+    public static boolean modernWeaponDamage = true;
+
     public static boolean debug = false;
 
     public static boolean fishingEnabled = true;
@@ -34,6 +43,22 @@ public final class KunftigConfig {
     private static Configuration file;
 
     private KunftigConfig() {}
+
+    private static Property indicator(Configuration config) {
+        return config.get(
+            "combat",
+            "attackIndicator",
+            IndicatorPosition.CROSSHAIR.name(),
+            "Client side. Where the attack indicator is drawn (the option of the video settings).",
+            new String[] { "OFF", "CROSSHAIR", "HOTBAR" });
+    }
+
+    /** The option of the video settings, kept in the file. */
+    public static void setAttackIndicator(IndicatorPosition position) {
+        attackIndicator = position;
+        indicator(file).set(position.name());
+        file.save();
+    }
 
     /** The option of the chat settings screen, kept in the file. */
     public static void setChatSuggestions(boolean on) {
@@ -71,6 +96,34 @@ public final class KunftigConfig {
                 + "LEGACY: always 16 colors.",
             new String[] { "AUTO", "RGB", "LEGACY" });
         nametagColorMode = ColorModeSetting.valueOf(mode);
+
+        category = "combat";
+        config.setCategoryComment(category, "The attack charge of 1.9+ and its indicator.");
+        attackIndicator = IndicatorPosition.valueOf(indicator(config).getString());
+        attackCooldown = config.getBoolean(
+            "attackCooldown",
+            category,
+            true,
+            "Server side. An attack before the charge is full does less damage (down to 20%), and only one above 90% "
+                + "can be critical or knock back for sprinting, as in 1.9+. false: 1.7.10's combat; the indicator is "
+                + "still drawn.");
+        sweepAttack = config.getBoolean(
+            "sweepAttack",
+            category,
+            true,
+            "Server side, with attackCooldown. A full hit with a sword, on the ground and not sprinting, also hits what "
+                + "is beside the target for 1 of damage.");
+        attackEffects = config.getBoolean(
+            "attackEffects",
+            category,
+            true,
+            "Server side. The attack sounds of 1.9+, the sweep's particle and the hearts a strong hit takes out.");
+        modernWeaponDamage = config.getBoolean(
+            "modernWeaponDamage",
+            category,
+            true,
+            "Server side. The game's own weapons and tools do 1.21.1's damage (iron sword 6, iron axe 9). false: "
+                + "1.7.10's (7 and 6). Mods' weapons are never changed.");
 
         category = "fishing";
         config.setCategoryComment(

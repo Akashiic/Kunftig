@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
  * mixins; the server side of {@code KunftigRods} still runs), {@code -Dkunftig.input.disable=true} the input keys
  * (client: no keys, the channel is never registered), {@code -Dkunftig.screen.disable=true} the screen HUD and the
  * lock-on (client), {@code -Dkunftig.suggestions.disable=true} the chat suggestions (client: vanilla's Tab; server: the
- * channel is not answered). Nametag and
+ * channel is not answered), {@code -Dkunftig.combat.disable=true} the attack charge and its indicator. Nametag and
  * particle mixins are listed as {@code client} in
  * {@code mixins.kunftig.json}, so a dedicated server never applies them. No mixin targets a Bukkit class: coremods may
  * load those before Mixin can transform them.
@@ -40,6 +40,7 @@ public final class KunftigMixinPlugin implements IMixinConfigPlugin {
     private static final String INPUT_PACKAGE = "com.akashic.kunftig.mixin.mixins.input.";
     private static final String SCREEN_PACKAGE = "com.akashic.kunftig.mixin.mixins.screen.";
     private static final String BLADE_PACKAGE = "com.akashic.kunftig.mixin.mixins.blade.";
+    private static final String COMBAT_PACKAGE = "com.akashic.kunftig.mixin.mixins.combat.";
     private static final String SUGGEST_PACKAGE = "com.akashic.kunftig.mixin.mixins.suggest.";
 
     @Override
@@ -91,6 +92,9 @@ public final class KunftigMixinPlugin implements IMixinConfigPlugin {
             return false;
         }
         if (mixinClassName.startsWith(BLADE_PACKAGE) && Boolean.getBoolean("kunftig.blades.disable")) {
+            return false;
+        }
+        if (mixinClassName.startsWith(COMBAT_PACKAGE) && Boolean.getBoolean("kunftig.combat.disable")) {
             return false;
         }
         if (mixinClassName.startsWith(SUGGEST_PACKAGE) && Boolean.getBoolean("kunftig.suggestions.disable")) {

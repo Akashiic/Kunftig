@@ -7,11 +7,18 @@
   "target": "@env(DEFAULT)",
   "compatibilityLevel": "JAVA_8",
   "mixins": [
+    "combat.EntityPlayerChargeMixin",
+    "combat.EntityPlayerMPChargeMixin",
+    "combat.NetHandlerPlayServerChargeMixin",
     "fishing.EntityFireAccessor",
     "fishing.EntityFishHookMixin",
     "suggest.NetHandlerPlayServerSuggestMixin"
   ],
   "client": [
+    "combat.ItemRendererChargeMixin",
+    "combat.MinecraftChargeMixin",
+    "combat.NetHandlerPlayClientChargeMixin",
+    "combat.PlayerControllerMPChargeMixin",
     "nametag.NetHandlerPlayClientMixin",
     "nametag.RendererLivingEntityVisibilityMixin",
     "nametag.ScorePlayerTeamMixin",

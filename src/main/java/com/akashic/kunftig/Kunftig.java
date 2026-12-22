@@ -46,6 +46,14 @@ public final class Kunftig {
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(com.akashic.kunftig.posture.PostureServer.INSTANCE);
+        if (!com.akashic.kunftig.combat.ChargeRule.disabled()) {
+            // The attack charge of 1.9+: its rule told to who joins, and the weapons that do their own damage.
+            cpw.mods.fml.common.FMLCommonHandler.instance()
+                .bus()
+                .register(com.akashic.kunftig.combat.ChargeRule.INSTANCE);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(com.akashic.kunftig.combat.ChargeRule.INSTANCE);
+            com.akashic.kunftig.combat.WeaponDamage.apply(KunftigConfig.modernWeaponDamage);
+        }
         // Modern primitives for mods: entity attachments are created with players and copied on respawn.
         net.minecraftforge.common.MinecraftForge.EVENT_BUS
             .register(new com.akashic.kunftig.modern.entity.EntityAttachments.Events());

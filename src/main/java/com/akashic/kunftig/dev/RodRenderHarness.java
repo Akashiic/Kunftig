@@ -92,6 +92,10 @@ public final class RodRenderHarness {
                 RodPerfHarness.install();
                 return;
             }
+            if (mode[0].equals("ataque")) {
+                AttackHarness.install();
+                return;
+            }
             if (mode[0].equals("chat")) {
                 String[] lines = trigger.split("\r?\n");
                 mode = lines[0].trim()
