@@ -1,4 +1,5 @@
-# JitPack builds this repository so AkashicFM and AkashicMixer can compile against it (the dev jar).
+# JitPack builds this repository so AkashicFM and AkashicMixer can compile against it:
+# com.github.Akashiic.kunftig:kunftig:<commit>:dev (kunftig-api is published beside it).
 jdk:
   - openjdk21
 before_install:
