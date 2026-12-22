@@ -91,6 +91,13 @@ public final class RodRenderHarness {
                 RodPerfHarness.install();
                 return;
             }
+            if (mode[0].equals("chat")) {
+                ChatHarness.install(
+                    mode.length == 2 && mode[1].equals("vanilla"),
+                    mode.length == 3 ? mode[1] : null,
+                    mode.length == 3 ? Integer.parseInt(mode[2]) : 0);
+                return;
+            }
             if (mode[0].equals("navio")) {
                 ShipPerfHarness
                     .install(mode.length > 1 ? mode[1] : "expeditions:fragata", mode.length > 2 ? mode[2] : null);

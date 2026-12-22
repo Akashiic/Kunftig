@@ -67,6 +67,12 @@ For porting mods from current Minecraft without rewriting their logic: DataFixer
 `BlockPos`, in `com.akashic.kunftig.modern`. Java 8, Forge only, no wire protocol. Guide (Portuguese):
 [docs/modern/API.md](docs/modern/API.md).
 
+## Feature 11: the modern chat suggestions (client + server)
+
+1.13+'s autocomplete in 1.7.10's chat: the list that opens while a command is typed, the rest of the word in grey, Tab,
+the arrows and the mouse, the colors of the arguments, the usage line and the errors. It works on any server; with
+Kunftig there, it also shows how commands are used. See [docs/chat/README.md](docs/chat/README.md) (Portuguese).
+
 ## Mods that get in the way on Crucible
 
 **PlayerContainerFix (BQ3-Thermos-patch): remove it on Crucible.** It fixes BetterQuesting's `ClassCastException` in

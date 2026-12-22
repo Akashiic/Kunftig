@@ -8,7 +8,8 @@
   "compatibilityLevel": "JAVA_8",
   "mixins": [
     "fishing.EntityFireAccessor",
-    "fishing.EntityFishHookMixin"
+    "fishing.EntityFishHookMixin",
+    "suggest.NetHandlerPlayServerSuggestMixin"
   ],
   "client": [
     "nametag.NetHandlerPlayClientMixin",
@@ -37,7 +38,10 @@
     "blade.RenderPlayerBladeMixin",
     "posture.NetHandlerPlayClientPostureMixin",
     "posture.ModelBipedPostureMixin",
-    "posture.RenderPlayerPostureMixin"
+    "posture.RenderPlayerPostureMixin",
+    "suggest.GuiChatSuggestMixin",
+    "suggest.GuiTextFieldSuggestMixin",
+    "suggest.NetHandlerPlayClientSuggestMixin"
   ],
   "server": []
 }
