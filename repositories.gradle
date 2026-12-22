@@ -10,6 +10,14 @@ repositories {
             includeGroup("org.bukkit")
         }
     }
+    // Brigadier (the chat suggestions).
+    maven {
+        name = "Mojang"
+        url = "https://libraries.minecraft.net/"
+        content {
+            includeModule("com.mojang", "brigadier")
+        }
+    }
     // GeckoLib Unofficial 1.7.10 (compile-only, for the 3D rods): the same jar the TEOF modpack ships.
     maven {
         name = "CurseMaven"

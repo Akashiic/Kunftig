@@ -38,7 +38,9 @@ public final class KunftigConfig {
     public static boolean fishingCatchAim = false;
     public static boolean fishingModernBobber = false;
 
-    private static File configFile;
+    public static boolean chatSuggestions = true;
+
+    private static Configuration file;
 
     private KunftigConfig() {}
 
@@ -54,15 +56,21 @@ public final class KunftigConfig {
     /** The option of the video settings, kept in the file. */
     public static void setAttackIndicator(IndicatorPosition position) {
         attackIndicator = position;
-        Configuration config = new Configuration(configFile);
-        config.load();
-        indicator(config).set(position.name());
-        config.save();
+        indicator(file).set(position.name());
+        file.save();
+    }
+
+    /** The option of the chat settings screen, kept in the file. */
+    public static void setChatSuggestions(boolean on) {
+        chatSuggestions = on;
+        file.get("chat", "autoSuggestions", true)
+            .set(on);
+        file.save();
     }
 
     static void load(File file) {
-        configFile = file;
         Configuration config = new Configuration(file);
+        KunftigConfig.file = config;
         config.load();
 
         String category = "nametag";
@@ -151,6 +159,15 @@ public final class KunftigConfig {
             false,
             "Bobber physics of 1.16+: brakes when it hits the water (no deep dive) and floats at the drawn surface "
                 + "with a gentle bob. Kunftig clients are told on join and predict the same motion.");
+
+        category = "chat";
+        config.setCategoryComment(category, "Client side. The command suggestions of recent Minecraft in the chat.");
+        chatSuggestions = config.getBoolean(
+            "autoSuggestions",
+            category,
+            true,
+            "Open the list of suggestions while a command is typed (the option Command Suggestions of the chat "
+                + "settings). false: only when Tab is pressed.");
 
         debug = config
             .getBoolean("debug", Configuration.CATEGORY_GENERAL, false, "Log every Kunftig protocol message.");

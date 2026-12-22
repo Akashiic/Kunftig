@@ -54,9 +54,18 @@ of both projects (open PRs, merge order, what is still to be checked on the real
   `run/obfuscated/mods` into `run/client/mods`).
 * **Never ship `assets/minecraft/sounds.json`**: the game's default pack looks in the class path first, so a mod's file
   hides vanilla's and every sound of the game goes silent. Sounds are declared in `assets/kunftig/sounds.json`.
+* **Chat suggestions** (1.13+'s autocomplete, no `kunftig-api` part; `docs/chat/README.md`): the reference is the code
+  of Minecraft 26.4.1 (since 26.1 the client jar is not obfuscated: decompile it and compare). `suggest/ChatSuggestions`
+  is the pure behavior, `client/suggest` the drawing and the network, `suggest/SuggestServer` the server, with or without
+  Bukkit. Commands become a real Brigadier tree (`suggest/CommandTree`); Brigadier is embedded and relocated in
+  `build.gradle.kts`. Seen in the dev client (harness `chat`, `chat vanilla`) and on a
+  copy of TEOF's server with its plugins, from a client with the server's mods; behind Velocity and on the players'
+  modpack it is to be checked. lwjgl3ify takes typed text only from the real keyboard: a simulated `keyTyped` does
+  nothing there (use `xdotool`).
 * **Wire protocols** are raw plugin messages:
   * `kunftig:holo`, `kunftig:rod`, `kunftig:display`, `kunftig:flight`, and Overkill's `kunftig:input`, `kunftig:hud`,
-    `kunftig:camera`, `kunftig:blade`, `kunftig:effect` and `kunftig:pose`;
+    `kunftig:camera`, `kunftig:blade`, `kunftig:effect` and `kunftig:pose`, and `kunftig:suggest` (the client speaks
+    first, on join);
   * a client registers a channel only when it can draw it, so plugins know who needs a fallback
     (`drawsDisplays`, `drawsRodModels`...).
 * **The real client is the TEOF modpack (215 mods), and other mods touch the same player classes.** Never rely on
@@ -104,7 +113,7 @@ of both projects (open PRs, merge order, what is still to be checked on the real
   It is then pinned in AkashicFishing's `libs/`.
 * **Dev harness** (`com.akashic.kunftig.dev`, enabled with `-Dkunftig.devHarness=true` and a `kunftig-rod-harness`
   file in the client's run directory: `caixa`, `skins`, `boss`, `overkill`, `blades`, `sb`, `models`, `modelcombos`,
-  `server`, `observer`, `fish`, `cells`, `edge`, `perf`, `ataque`, `navio [model] [first case]`: what a big display costs
+  `server`, `observer`, `fish`, `cells`, `edge`, `perf`, `ataque`, `chat [vanilla | host port]`, `navio [model] [first case]`: what a big display costs
   per frame, single player, with the pack that declares it among the client's resource packs; the model is the
   display id, `expeditions:fragata`, and the headless dev client has left the world about 105 s after joining in
   every run of this harness, cause not found, so the later cases are run by naming the first one):

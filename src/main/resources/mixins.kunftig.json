@@ -11,7 +11,8 @@
     "combat.EntityPlayerMPChargeMixin",
     "combat.NetHandlerPlayServerChargeMixin",
     "fishing.EntityFireAccessor",
-    "fishing.EntityFishHookMixin"
+    "fishing.EntityFishHookMixin",
+    "suggest.NetHandlerPlayServerSuggestMixin"
   ],
   "client": [
     "combat.ItemRendererChargeMixin",
@@ -44,7 +45,11 @@
     "blade.RenderPlayerBladeMixin",
     "posture.NetHandlerPlayClientPostureMixin",
     "posture.ModelBipedPostureMixin",
-    "posture.RenderPlayerPostureMixin"
+    "posture.RenderPlayerPostureMixin",
+    "suggest.GuiChatSuggestMixin",
+    "suggest.GuiSleepSuggestMixin",
+    "suggest.GuiTextFieldSuggestMixin",
+    "suggest.NetHandlerPlayClientSuggestMixin"
   ],
   "server": []
 }
