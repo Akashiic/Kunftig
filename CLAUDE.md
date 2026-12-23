@@ -65,6 +65,9 @@ of both projects (open PRs, merge order, what is still to be checked on the real
   `HodgepodgeHexMixin` keeps Hodgepodge from turning it into 16 colors when Angelica is missing. Seen on an isolated
   Crucible with TEOF's TAB, Essentials and NecroTempus 2.1.0; with LuckPerms, behind Velocity (TAB on the proxy sends
   its teams past the backend) and on the players' modpack it is to be checked.
+* **Sounds that stay on their entity** (1.21.1's `EntityBoundSoundInstance`; client only, no `kunftig-api` part;
+  `docs/sounds/README.md`): `client/sound/api/KunftigSounds` is called by AkashicMixer (entity sounds) and AkashicFM
+  (portable radio and iPod), which run without Kunftig too and check for this class first: keep its methods as they are.
 * **`@ModifyVariable` by ordinal does nothing in the shipped game** (it has no local variable table) though it works in
   `runClient`: use redirects, and check mixins with `runObfClient` (its game directory is `run/client`; copy the jars of
   `run/obfuscated/mods` into `run/client/mods`).
