@@ -6,7 +6,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.network.play.client.C17PacketCustomPayload;
 
 import com.akashic.kunftig.KunftigConfig;
-import com.akashic.kunftig.combat.CombatWire;
+import com.akashic.kunftig.firstperson.CameraWire;
 import com.akashic.kunftig.firstperson.EyeDrop;
 import com.akashic.kunftig.firstperson.SmoothDouble;
 import com.akashic.kunftig.firstperson.SneakEyes;
@@ -42,16 +42,31 @@ public final class CameraMotion {
         return KunftigConfig.firstPersonCamera;
     }
 
-    public static void serverLowersEyes(boolean lowers) {
-        serverLowers = lowers && !SneakEyes.disabled();
-        EntityClientPlayerMP player = Minecraft.getMinecraft().thePlayer;
-        if (serverLowers && player != null) {
-            player.sendQueue.addToSendQueue(new C17PacketCustomPayload(CombatWire.CHANNEL, CombatWire.sneakEyes()));
+    /** A new connection: 1.7.10's eyes until the server says otherwise. */
+    public static void joined() {
+        hurtYaw = 0.0F;
+        serverLowersEyes(false);
+    }
+
+    /** The server's words on {@link CameraWire#CHANNEL}. */
+    public static void receive(byte[] payload) {
+        CameraWire.Message message = CameraWire.read(payload);
+        if (message == null) {
+            return;
+        }
+        if (message.op == CameraWire.RULES) {
+            serverLowersEyes((message.rules & CameraWire.RULE_SNEAK_EYES) != 0);
+        } else {
+            hurtYaw = message.yaw;
         }
     }
 
-    public static void hurtFrom(float yaw) {
-        hurtYaw = yaw;
+    private static void serverLowersEyes(boolean lowers) {
+        serverLowers = lowers;
+        EntityClientPlayerMP player = Minecraft.getMinecraft().thePlayer;
+        if (serverLowers && player != null) {
+            player.sendQueue.addToSendQueue(new C17PacketCustomPayload(CameraWire.CHANNEL, CameraWire.sneakEyes()));
+        }
     }
 
     /** Where the last hit on the local player came from; 1.7.10's client always has 0 for it. */

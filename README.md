@@ -121,12 +121,10 @@ gliders). See [docs/API.md](docs/API.md), section 14 (Portuguese).
 `ModernFishHook#setMaxDistance` (API 10) lets a hook go farther than vanilla's 32 blocks from its angler (up to 128),
 for casts at far targets such as AkashicFishing's boss. See [docs/API.md](docs/API.md), section 15.
 
-## Feature 12: attack indicator (client + server)
+## Feature 12: attack indicator (moved)
 
-1.9+'s attack recharge bar, at the crosshair or beside the hotbar, with its option in the video settings, and the rule
-it shows: hitting before it is full does less damage (`combat.attackCooldown`, on by default on the server). With it come 1.21.1's
-sword sweep, attack sounds, damage hearts and weapon damage, each with its own key. Details
-(Portuguese): [docs/combat/README.md](docs/combat/README.md).
+Now in [Et Futurum Chrono](https://github.com/Akashiic/Et-Futurum-Chrono) (`enableAttackCooldown` and `attackIndicator` in
+`config/etfuturum/mechanics.cfg`). Update both mods together, on the server and on the clients.
 
 ## Feature 13: sounds that stay on whoever makes them (client)
 

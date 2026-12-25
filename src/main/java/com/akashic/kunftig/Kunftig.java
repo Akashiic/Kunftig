@@ -46,18 +46,11 @@ public final class Kunftig {
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(com.akashic.kunftig.posture.PostureServer.INSTANCE);
-        if (!com.akashic.kunftig.combat.ChargeRule.disabled()) {
-            // The attack charge of 1.9+: its rule told to who joins, and the weapons that do their own damage.
+        if (!com.akashic.kunftig.firstperson.SneakEyes.disabled()) {
+            // The first person of 1.21.1: where the server thinks the eyes are, told to who joins.
             cpw.mods.fml.common.FMLCommonHandler.instance()
                 .bus()
-                .register(com.akashic.kunftig.combat.ChargeRule.INSTANCE);
-            net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(com.akashic.kunftig.combat.ChargeRule.INSTANCE);
-            if (!com.akashic.kunftig.firstperson.SneakEyes.disabled()) {
-                cpw.mods.fml.common.FMLCommonHandler.instance()
-                    .bus()
-                    .register(com.akashic.kunftig.firstperson.SneakEyes.INSTANCE);
-            }
-            com.akashic.kunftig.combat.WeaponDamage.apply(KunftigConfig.modernWeaponDamage);
+                .register(com.akashic.kunftig.firstperson.SneakEyes.INSTANCE);
         }
         // Modern primitives for mods: entity attachments are created with players and copied on respawn.
         net.minecraftforge.common.MinecraftForge.EVENT_BUS

@@ -7,9 +7,6 @@
   "target": "@env(DEFAULT)",
   "compatibilityLevel": "JAVA_8",
   "mixins": [
-    "combat.EntityPlayerChargeMixin",
-    "combat.EntityPlayerMPChargeMixin",
-    "combat.NetHandlerPlayServerChargeMixin",
     "firstperson.EntityLivingBaseHurtMixin",
     "firstperson.EntityPlayerEyesMixin",
     "firstperson.NetHandlerPlayServerEyesMixin",
@@ -21,12 +18,9 @@
     "suggest.NetHandlerPlayServerSuggestMixin"
   ],
   "client": [
-    "combat.ItemRendererChargeMixin",
-    "combat.MinecraftChargeMixin",
-    "combat.NetHandlerPlayClientChargeMixin",
-    "combat.PlayerControllerMPChargeMixin",
     "firstperson.EntityRendererCameraMixin",
     "firstperson.ItemRendererHandMixin",
+    "firstperson.NetHandlerPlayClientCameraMixin",
     "firstperson.PlayerControllerMPSwingMixin",
     "firstperson.RenderFishHandMixin",
     "nametag.EntityPlayerNickMixin",

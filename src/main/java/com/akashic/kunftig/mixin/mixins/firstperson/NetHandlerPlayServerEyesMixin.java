@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.akashic.kunftig.combat.CombatWire;
+import com.akashic.kunftig.firstperson.CameraWire;
 import com.akashic.kunftig.firstperson.SneakEyes;
 
 /** Server: the client answered that it lowers its eyes to sneak. */
@@ -26,8 +26,8 @@ public abstract class NetHandlerPlayServerEyesMixin implements SneakEyes.Peer {
 
     @Inject(method = "processVanilla250Packet", at = @At("HEAD"), cancellable = true)
     private void kunftig$sneakEyesPayload(C17PacketCustomPayload packet, CallbackInfo ci) {
-        if (CombatWire.CHANNEL.equals(packet.func_149559_c())) {
-            if (CombatWire.isSneakEyes(packet.func_149558_e())) {
+        if (CameraWire.CHANNEL.equals(packet.func_149559_c())) {
+            if (CameraWire.isSneakEyes(packet.func_149558_e())) {
                 kunftig$lowers = true;
             }
             ci.cancel();
