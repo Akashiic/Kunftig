@@ -1,9 +1,3 @@
-kunftig.options.attackIndicator=Indicador de ataque
-kunftig.options.attack.crosshair=Mira
-kunftig.options.attack.hotbar=Barra
-kunftig.combat.mainhand=Na mão principal:
-kunftig.combat.equals=%2$s: %1$s
-attribute.name.generic.attackSpeed=Velocidade de Ataque
 key.categories.kunftig=Kunftig
 key.kunftig.especial=Especial
 key.kunftig.habilidade=Habilidade

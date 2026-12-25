@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import com.akashic.kunftig.combat.CombatWire;
+import com.akashic.kunftig.firstperson.CameraWire;
 
 /**
  * Server: tells a hurt player which side the hit came from, as {@code ServerPlayer#indicateDamage} of 1.21.1 does; the
@@ -34,7 +34,7 @@ public abstract class EntityLivingBaseHurtMixin {
             EntityPlayerMP player = (EntityPlayerMP) (Object) this;
             if (player.playerNetServerHandler != null) {
                 player.playerNetServerHandler
-                    .sendPacket(new S3FPacketCustomPayload(CombatWire.CHANNEL, CombatWire.hurt(attackedAtYaw)));
+                    .sendPacket(new S3FPacketCustomPayload(CameraWire.CHANNEL, CameraWire.hurt(attackedAtYaw)));
             }
         }
     }

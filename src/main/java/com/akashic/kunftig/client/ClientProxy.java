@@ -92,15 +92,6 @@ public final class ClientProxy extends CommonProxy {
             // (the station, API 14: the mouse wheel and the hotbar's drawing are Forge events)
             MinecraftForge.EVENT_BUS.register(com.akashic.kunftig.client.input.InputClient.INSTANCE);
         }
-        if (!com.akashic.kunftig.combat.ChargeRule.disabled()) {
-            // The attack indicator of 1.9+: its clock, its drawing and its option.
-            FMLCommonHandler.instance()
-                .bus()
-                .register(com.akashic.kunftig.client.combat.AttackIndicator.INSTANCE);
-            MinecraftForge.EVENT_BUS.register(com.akashic.kunftig.client.combat.AttackIndicator.INSTANCE);
-            MinecraftForge.EVENT_BUS.register(com.akashic.kunftig.client.combat.IndicatorOption.INSTANCE);
-            MinecraftForge.EVENT_BUS.register(com.akashic.kunftig.client.combat.WeaponTooltip.INSTANCE);
-        }
         if (!com.akashic.kunftig.firstperson.SneakEyes.disabled()) {
             // The first person of 1.21.1: where the eyes are, for aiming.
             FMLCommonHandler.instance()

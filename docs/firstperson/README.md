@@ -23,7 +23,7 @@ jar oficial, e as imagens do próprio 1.21.1 nas mesmas poses.
 ![Mapa](mapa.png)
 
 O que já era igual no 1.7.10 ficou como estava: o braço vazio, o atraso da mão ao virar a câmera, a duração do golpe. A
-mão que desce com a recarga é a do [indicador de ataque](../combat/README.md).
+mão que desce com a recarga é a do indicador de ataque, no [Et Futurum Chrono](https://github.com/Akashiic/Et-Futurum-Chrono).
 
 ## A câmera
 
@@ -38,7 +38,7 @@ mão que desce com a recarga é a do [indicador de ataque](../combat/README.md).
 
 ## O que depende do servidor
 
-Tudo pelo canal `kunftig:combat` (`CombatWire`); num servidor sem Kunftig o resto funciona igual.
+Tudo pelo canal `kunftig:combat` (`CameraWire`); num servidor sem Kunftig o resto funciona igual.
 
 * **Agachar 0,35**: o alcance e a mira são calculados nos dois lados, então os dois precisam baixar os olhos. O servidor
   avisa que baixa (`RULE_SNEAK_EYES`), o cliente responde (`SNEAK_EYES`), e só então o servidor baixa os daquele jogador.
@@ -55,8 +55,7 @@ Tudo pelo canal `kunftig:combat` (`CombatWire`); num servidor sem Kunftig o rest
 | `flatItemRenderers` | cliente | `tconstruct.client.FlexibleToolRenderer` |
 | `sneakEyeHeight` | servidor | ligada |
 
-`-Dkunftig.firstPerson.disable=true` tira tudo, no cliente ou no servidor. `-Dkunftig.combat.disable=true` tira também o
-canal, e com ele o que depende do servidor.
+`-Dkunftig.firstPerson.disable=true` tira tudo, no cliente ou no servidor.
 
 ## Itens de mods
 
@@ -81,7 +80,7 @@ aplica a do 1.21.1. Assim os mods que se penduram nesse código continuam valend
 
 ## Verificação
 
-* `HandTransformTest`, `CameraMathTest`, `CombatWireTest`.
+* `HandTransformTest`, `CameraMathTest`, `CameraWireTest`.
 * `mao` no arquivo `kunftig-rod-harness` (`mao antes` com a mão e a câmera do 1.7.10): 40 e poucas capturas, os olhos nos
   dois lados ao agachar, o lado do dano, a lava, a câmera cinematográfica e o golpe da bola de neve. Conferido contra o
   1.21.1 aberto nas mesmas poses, no cliente de desenvolvimento e no **ofuscado** (`runObfClient`) com Angelica 2.2.59,

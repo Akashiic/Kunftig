@@ -2,15 +2,17 @@ package com.akashic.kunftig.firstperson;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.network.play.server.S3FPacketCustomPayload;
 
 import com.akashic.kunftig.KunftigConfig;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import cpw.mods.fml.common.gameevent.PlayerEvent;
 import cpw.mods.fml.common.gameevent.TickEvent;
 
 /**
  * The server's side of the lower sneaking eyes. What a player aims at is worked out on both sides, so both must lower
- * the eyes or neither: the server says it can ({@code CombatWire.RULE_SNEAK_EYES}), and does it only for the clients
+ * the eyes or neither: the server says it can ({@code CameraWire.RULE_SNEAK_EYES}), and does it only for the clients
  * that answer.
  */
 public final class SneakEyes {
@@ -41,6 +43,15 @@ public final class SneakEyes {
             if (drop.added() != by) {
                 player.eyeHeight = drop.apply(player.eyeHeight, by);
             }
+        }
+    }
+
+    @SubscribeEvent
+    public void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (KunftigConfig.sneakEyeHeight && event.player instanceof EntityPlayerMP
+            && ((EntityPlayerMP) event.player).playerNetServerHandler != null) {
+            ((EntityPlayerMP) event.player).playerNetServerHandler.sendPacket(
+                new S3FPacketCustomPayload(CameraWire.CHANNEL, CameraWire.rules(CameraWire.RULE_SNEAK_EYES)));
         }
     }
 
